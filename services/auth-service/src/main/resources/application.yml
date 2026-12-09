@@ -1,0 +1,65 @@
+server:
+  port: ${AUTH_PORT:8081}
+
+spring:
+  application:
+    name: auth-service
+  config:
+    import: optional:configserver:http://config-server:8888
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5432}/${POSTGRES_DB:smartfleet}
+    username: ${POSTGRES_USER:smartfleet}
+    password: ${POSTGRES_PASSWORD:smartfleet_dev_password_a_changer}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate:
+        default_schema: auth
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    schemas: auth
+    default-schema: auth
+    baseline-on-migrate: true
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://discovery:8761/eureka
+  instance:
+    hostname: auth-service
+
+jwt:
+  secret: ${JWT_SECRET:dev_jwt_secret_min_256_bits_a_changer}
+  access-expiration: ${JWT_ACCESS_EXPIRATION:900000}
+  refresh-expiration: ${JWT_REFRESH_EXPIRATION:604800000}
+
+# --- Sécurité inter-services (Étape 3b) ---
+auth:
+  reset-token-ttl-ms: ${RESET_TOKEN_TTL_MS:1800000} # 30 min
+smartfleet:
+  security:
+    # Jeton partagé Gateway ↔ services (en-tête X-Internal-Token).
+    internal-token: ${INTERNAL_TOKEN:dev_internal_token_min_32_chars_a_changer}
+    # Profil dev-direct : true pour appeler le service directement (debug), sans X-Internal-Token.
+    bypass-internal-token: ${BYPASS_INTERNAL_TOKEN:false}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: always
+
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true

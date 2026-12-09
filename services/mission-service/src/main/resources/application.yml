@@ -1,0 +1,97 @@
+server:
+  port: ${MISSION_PORT:8084}
+
+spring:
+  application:
+    name: mission-service
+  config:
+    import: optional:configserver:http://config-server:8888
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5432}/${POSTGRES_DB:smartfleet}
+    username: ${POSTGRES_USER:smartfleet}
+    password: ${POSTGRES_PASSWORD:smartfleet_dev_password_a_changer}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate:
+        default_schema: mission
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    schemas: mission
+    default-schema: mission
+    baseline-on-migrate: true
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USER:smartfleet}
+    password: ${RABBITMQ_PASSWORD:rabbit_dev_password_a_changer}
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://discovery:8761/eureka
+  instance:
+    hostname: mission-service
+
+# --- Sécurité inter-services (Étape 3b, même contrat que fleet-service) ---
+smartfleet:
+  security:
+    internal-token: ${INTERNAL_TOKEN:dev_internal_token_min_32_chars_a_changer}
+    bypass-internal-token: ${BYPASS_INTERNAL_TOKEN:false}
+
+# Cibles des appels inter-services (mêmes réseau Docker que mission-service).
+fleet.service.url: ${FLEET_SERVICE_URL:http://fleet-service:8082}
+routing.service.url: ${ROUTING_AI_SERVICE_URL:http://routing-ai-service:8004}
+minio.endpoint: ${MINIO_ENDPOINT:http://minio:9000}
+minio.bucket: ${MINIO_BUCKET:proofs-of-delivery}
+minio.accessKey: ${MINIO_ROOT_USER:minioadmin}
+minio.secretKey: ${MINIO_ROOT_PASSWORD:minio_dev_password_a_changer}
+
+# Resilience4j : instances nommées « fleet » et « routingAi ».
+resilience4j:
+  circuitbreaker:
+    instances:
+      fleet:
+        registerHealthIndicator: true
+        slidingWindowSize: 5
+        minimumNumberOfCalls: 2
+        failureRateThreshold: 50
+        waitDurationInOpenState: 30s
+        automaticTransitionFromOpenToHalfOpenEnabled: true
+      routingAi:
+        registerHealthIndicator: true
+        slidingWindowSize: 5
+        minimumNumberOfCalls: 2
+        failureRateThreshold: 50
+        waitDurationInOpenState: 30s
+        automaticTransitionFromOpenToHalfOpenEnabled: true
+  retry:
+    instances:
+      fleet:
+        maxAttempts: 2
+        waitDuration: 500ms
+      routingAi:
+        maxAttempts: 2
+        waitDuration: 500ms
+
+# Spring AOP : activation des annotations @CircuitBreaker/@Retry.
+spring.aop:
+  auto: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: always
+
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true

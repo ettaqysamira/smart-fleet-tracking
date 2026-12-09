@@ -1,0 +1,1 @@
+"""Simulateur GPS Smart Fleet — toutes les données sont étiquetées « simulé »."""

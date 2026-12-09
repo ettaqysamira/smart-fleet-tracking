@@ -1,0 +1,5 @@
+# Profil de développement : appels directs sans X-Internal-Token (débogage uniquement).
+# Activé via SPRING_PROFILES_ACTIVE=dev-direct. Ne jamais activer en production.
+smartfleet:
+  security:
+    bypass-internal-token: true

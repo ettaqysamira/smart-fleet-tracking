@@ -1,0 +1,7 @@
+{
+  "_comment": "Coordonnees approximatives (WGS84) a affiner par geocodage. Ce sont des approximations pour les tests de routage.",
+  "derb_omar": {"lat": 33.6285, "lon": -7.6050, "label": "Derb Omar (approx.)"},
+  "emsi_roudani": {"lat": 33.5690, "lon": -7.5850, "label": "EMSI Roudani (approx.)"},
+  "tanger_med": {"lat": 35.8850, "lon": -5.5070, "label": "Tanger Med (approx.)"},
+  "marrakech": {"lat": 31.6295, "lon": -7.9811, "label": "Marrakech centre (approx.)"}
+}

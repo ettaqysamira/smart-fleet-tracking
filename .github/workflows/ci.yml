@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21 (Eclipse Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Préparer l'environnement
+        run: cp .env.example .env
+
+      - name: Build et tests des microservices
+        run: mvn -B -ntp verify
+
+      - name: Validation du fichier Docker Compose
+        run: docker compose -f infra/docker-compose.yml config -q

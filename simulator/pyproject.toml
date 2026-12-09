@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "smart-fleet-simulator"
+version = "0.1.0"
+description = "Simulateur de positions GPS sur vraies routes (données étiquetées simulé)"
+requires-python = ">=3.9"
+dependencies = []
+
+[project.scripts]
+smart-fleet-simulate = "simulator.__main__:main"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

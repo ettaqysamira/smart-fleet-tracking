@@ -1,0 +1,82 @@
+server:
+  port: ${TRACKING_PORT:8083}
+
+spring:
+  application:
+    name: tracking-service
+  config:
+    import: optional:configserver:http://config-server:8888
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5432}/${POSTGRES_DB:smartfleet}
+    username: ${POSTGRES_USER:smartfleet}
+    password: ${POSTGRES_PASSWORD:smartfleet_dev_password_a_changer}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate:
+        default_schema: tracking
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    schemas: tracking
+    default-schema: tracking
+    baseline-on-migrate: true
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USER:smartfleet}
+    password: ${RABBITMQ_PASSWORD:rabbit_dev_password_a_changer}
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://discovery:8761/eureka
+  instance:
+    hostname: tracking-service
+
+# --- Sécurité inter-services (Étape 3b) ---
+smartfleet:
+  security:
+    # Jeton partagé Gateway ↔ services (en-tête X-Internal-Token).
+    internal-token: ${INTERNAL_TOKEN:dev_internal_token_min_32_chars_a_changer}
+    # Profil dev-direct : true pour appeler le service directement (debug), sans X-Internal-Token.
+    bypass-internal-token: ${BYPASS_INTERNAL_TOKEN:false}
+
+# --- Tracking (Étape 5) ---
+tracking:
+  retention:
+    # Rétention des positions VALID (jours) et des quarantaines (jours).
+    days: ${TRACKING_RETENTION_DAYS:90}
+    quarantined-days: ${TRACKING_RETENTION_QUARANTINED_DAYS:7}
+  trip:
+    # Nouvelle segmentation si l'écart entre deux positions dépasse ce seuil.
+    gap-minutes: ${TRACKING_TRIP_GAP_MINUTES:30}
+  stop:
+    # Arrêt = vitesse <= max-speed-kmh pendant min-duration-minutes dans un rayon radius-meters.
+    max-speed-kmh: ${TRACKING_STOP_MAX_SPEED_KMH:2}
+    min-duration-minutes: ${TRACKING_STOP_MIN_DURATION_MINUTES:5}
+    radius-meters: ${TRACKING_STOP_RADIUS_METERS:60}
+  alerts:
+    # Excès de vitesse au-delà de ce seuil (km/h).
+    speeding-threshold-kmh: ${TRACKING_ALERT_SPEEDING_KMH:90}
+    # Perte de signal : aucune position depuis X minutes.
+    signal-loss-minutes: ${TRACKING_SIGNAL_LOSS_MINUTES:10}
+    # Arrêt prolongé au-delà de X minutes.
+    prolonged-stop-minutes: ${TRACKING_ALERT_PROLONGED_STOP_MINUTES:45}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: always
+
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true

@@ -1,0 +1,310 @@
+name: smart-fleet
+
+services:
+  ########################################################################
+  # Infra de base (toujours nécessaire)
+  ########################################################################
+  postgres:
+    image: postgis/postgis:16-3.4
+    container_name: smartfleet-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+      PGDATA: ${PGDATA}
+    ports:
+      - "${POSTGRES_PORT}:5432"
+    volumes:
+      - pgdata:${PGDATA}
+      - ./postgres/initdb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - smartfleet
+
+  rabbitmq:
+    image: rabbitmq:3.13-management
+    container_name: smartfleet-rabbitmq
+    restart: unless-stopped
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD}
+    ports:
+      - "${RABBITMQ_PORT}:5672"
+      - "${RABBITMQ_MANAGEMENT_PORT}:15672"
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    networks:
+      - smartfleet
+
+  minio:
+    # Les anciennes images officielles MinIO Docker Hub ne sont plus publiées.
+    # Cette image reste compatible avec l'API S3 utilisée par mission-service.
+    image: elestio/minio:latest
+    container_name: smartfleet-minio
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+    ports:
+      - "${MINIO_PORT}:9000"
+      - "${MINIO_CONSOLE_PORT}:9001"
+    volumes:
+      - minio_data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    networks:
+      - smartfleet
+
+  minio-init:
+    # Le client minio/mc officiel n'est plus publiquement récupérable ici.
+    # AWS CLI parle nativement à l'API S3 compatible de MinIO.
+    image: amazon/aws-cli:2.17.54
+    container_name: smartfleet-minio-init
+    restart: "no"
+    depends_on:
+      minio:
+        condition: service_healthy
+    environment:
+      AWS_ACCESS_KEY_ID: ${MINIO_ROOT_USER}
+      AWS_SECRET_ACCESS_KEY: ${MINIO_ROOT_PASSWORD}
+      AWS_DEFAULT_REGION: us-east-1
+      MINIO_BUCKET: ${MINIO_BUCKET}
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - >-
+        aws --endpoint-url http://minio:9000 s3api head-bucket
+        --bucket "$${MINIO_BUCKET}" >/dev/null 2>&1 ||
+        aws --endpoint-url http://minio:9000 s3api create-bucket
+        --bucket "$${MINIO_BUCKET}";
+        exit 0
+    networks:
+      - smartfleet
+
+  ########################################################################
+  # Services Java (images construites via Dockerfiles multi-stage)
+  ########################################################################
+  discovery:
+    build:
+      context: ..
+      dockerfile: services/discovery/Dockerfile
+    container_name: smartfleet-discovery
+    restart: unless-stopped
+    ports:
+      - "${DISCOVERY_PORT}:8761"
+    env_file: ../.env
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8761/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 120s
+    networks:
+      - smartfleet
+
+  config-server:
+    build:
+      context: ..
+      dockerfile: services/config-server/Dockerfile
+    container_name: smartfleet-config-server
+    restart: unless-stopped
+    ports:
+      - "${CONFIG_SERVER_PORT}:8888"
+    env_file: ../.env
+    depends_on:
+      discovery:
+        condition: service_healthy
+    volumes:
+      - ../services/config-server/src/main/resources/config:/config:ro
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8888/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 120s
+    networks:
+      - smartfleet
+
+  api-gateway:
+    build:
+      context: ..
+      dockerfile: services/api-gateway/Dockerfile
+    container_name: smartfleet-api-gateway
+    restart: unless-stopped
+    ports:
+      - "${GATEWAY_PORT}:8080"
+    env_file: ../.env
+    depends_on:
+      discovery:
+        condition: service_healthy
+      config-server:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 120s
+    networks:
+      - smartfleet
+
+  ########################################################################
+  # Services Java (étape 3a+)
+  ########################################################################
+  auth-service:
+    build:
+      context: ..
+      dockerfile: services/auth-service/Dockerfile
+    container_name: smartfleet-auth-service
+    restart: unless-stopped
+    # Pas de ports publiés : accessible uniquement via la Gateway (réseau Docker).
+    # Pour appeler le service directement en développement, voir le profil dev-direct
+    # (SPRING_PROFILES_ACTIVE=dev-direct) documenté dans services/api-gateway/README.md.
+    env_file: ../.env
+    depends_on:
+      discovery:
+        condition: service_healthy
+      config-server:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8081/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 120s
+    networks:
+      - smartfleet
+
+  fleet-service:
+    build:
+      context: ..
+      dockerfile: services/fleet-service/Dockerfile
+    container_name: smartfleet-fleet-service
+    restart: unless-stopped
+    # Pas de ports publiés : accessible uniquement via la Gateway (réseau Docker).
+    env_file: ../.env
+    depends_on:
+      discovery:
+        condition: service_healthy
+      config-server:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8082/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 120s
+    networks:
+      - smartfleet
+
+  ########################################################################
+  # Mission service (Étape 7)
+  ########################################################################
+  mission-service:
+    build:
+      context: ..
+      dockerfile: services/mission-service/Dockerfile
+    container_name: smartfleet-mission-service
+    restart: unless-stopped
+    # Pas de ports publiés : accessible uniquement via la Gateway (réseau Docker).
+    env_file: ../.env
+    depends_on:
+      discovery:
+        condition: service_healthy
+      config-server:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8084/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 120s
+    networks:
+      - smartfleet
+
+  tracking-service:
+    build:
+      context: ..
+      dockerfile: services/tracking-service/Dockerfile
+    container_name: smartfleet-tracking-service
+    restart: unless-stopped
+    # Pas de ports publiés : accessible uniquement via la Gateway (réseau Docker).
+    env_file: ../.env
+    depends_on:
+      discovery:
+        condition: service_healthy
+      config-server:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - smartfleet
+
+  ########################################################################
+  # Simulateur GPS (Étape 5)
+  ########################################################################
+  simulator:
+    build:
+      context: ..
+      dockerfile: simulator/Dockerfile
+    container_name: smartfleet-simulator
+    restart: "no"
+    env_file: ../.env
+    depends_on:
+      api-gateway:
+        condition: service_healthy
+    networks:
+      - smartfleet
+    command: ["python3", "-m", "simulator", "run"]
+
+  ########################################################################
+  # routing-ai-service (Étape 6 — FastAPI, non enregistré dans Eureka)
+  ########################################################################
+  routing-ai-service:
+    build:
+      context: ..
+      dockerfile: services/routing-ai-service/Dockerfile
+    container_name: smartfleet-routing-ai-service
+    restart: unless-stopped
+    # Pas de ports publiés : accessible via la Gateway (réseau Docker).
+    # Valhalla (docker-compose.data.yml) est sur un autre réseau : s'il n'est pas
+    # joignable par son nom, le service bascule sur le fallback simulé (étiqueté).
+    # Alternative Docker Desktop : VALHALLA_ROUTE_URL=http://host.docker.internal:8002/route
+    env_file: ../.env
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - smartfleet
+
+volumes:
+  pgdata:
+  rabbitmq_data:
+  minio_data:
+
+networks:
+  smartfleet:
+    name: smartfleet-net
+    driver: bridge

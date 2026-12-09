@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Fleet — Validation de mission</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.js" integrity="sha384-iU8HYtnGQ8Cy4zl7gbNMOhsDTTKX02BTXPTVP/vqAWIaTfM7isw76iyZCsjL2eVi" crossorigin="anonymous"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg-page: #0B1120;
+      --surface: #121A2B;
+      --surface-2: #1E2A3B;
+      --text: #F1F5F9;
+      --text-secondary: #94A3B8;
+      --accent: #0F6BDE;
+      --border: #334155;
+      --status-reel: #22C55E;
+      --status-simule: #F59E0B;
+      --status-maintenance: #EF4444;
+      --status-mission: #0F6BDE;
+      --radius: 10px;
+      --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    }
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, sans-serif; background: var(--bg-page); color: var(--text); margin: 0; padding: 24px; }
+    .container { max-width: 800px; margin: 0 auto; }
+    h1 { color: var(--accent); font-size: 1.75rem; margin-bottom: 1.5rem; }
+    .etapes { display: flex; flex-direction: column; gap: 1rem; margin-bottom: 2rem; position: relative; }
+    .etape { display: flex; align-items: center; gap: 1rem; padding: 1.5rem; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); position: relative; }
+    .etape::before { content: ''; position: absolute; top: 1.75rem; left: 2.25rem; width: 1px; height: calc(100% - 3.5rem); background: var(--border); }
+    .etape:first-child::before { top: 1.75rem; height: calc(100% - 1.75rem); }
+    .etape:last-child::before { display: none; }
+    .etape-num { width: 32px; height: 32px; border-radius: 50%; background: var(--accent); color: white; display: flex; align-items: center; justify-content: center; font-weight: 600; flex-shrink: 0; z-index: 1; }
+    .etape-content { flex: 1; }
+    .etape-title { font-weight: 600; margin-bottom: 0.5rem; }
+    .etape-details { display: flex; gap: 1rem; font-size: 0.875rem; color: var(--text-secondary); flex-wrap: wrap; }
+    .source { display: flex; align-items: center; gap: 0.5rem; }
+    .source-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+    .fraicheur { color: var(--text-secondary); }
+    .btn-group { display: flex; gap: 1rem; margin-top: 2rem; }
+    .btn { padding: 0.75rem 1.5rem; border-radius: 8px; font-weight: 600; cursor: pointer; transition: all 0.2s; white-space: nowrap; }
+    .btn-rejeter { background: #EF4444; color: white; border: none; }
+    .btn-modifier { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
+    .btn-valider { background: #22C55E; color: white; border: none; }
+    .route-comparison { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1rem; }
+    .route-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem; }
+    .mini-chart { height: 40px; width: 100%; margin-top: 0.5rem; background: rgba(255, 255, 255, 0.1); border-radius: 4px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Plan de mission à valider</h1>
+
+    <div class="etapes">
+      <div class="etape">
+        <div class="etape-num">1</div>
+        <div class="etape-content">
+          <div class="etape-title">Comparaison des routes</div>
+          <div class="etape-details">
+            <div>Route optimisée vs. Route directe</div>
+            <div class="source"><div class="source-dot"></div>Valhalla (OpenStreetMap - Profil camion)</div>
+            <div class="fraicheur">MàJ il y a 2h</div>
+          </div>
+          <div class="route-comparison">
+            <div class="route-card">
+              <div>Distance: 120 km</div>
+              <div>Durée: 1h 45m</div>
+              <canvas class="mini-chart"></canvas>
+            </div>
+            <div class="route-card">
+              <div>Distance: 130 km</div>
+              <div>Durée: 1h 50m</div>
+              <canvas class="mini-chart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="etape">
+        <div class="etape-num">2</div>
+        <div class="etape-content">
+          <div class="etape-title">Compatibilité gabarit</div>
+          <div class="etape-details">
+            <div>Véhicule: Camion 12m</div>
+            <div class="source"><div class="source-dot"></div>OpenStreetMap</div>
+            <div class="fraicheur">MàJ hier</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="etape">
+        <div class="etape-num">3</div>
+        <div class="etape-content">
+          <div class="etape-title">Disponibilité conducteur</div>
+          <div class="etape-details">
+            <div>Conducteur: Jean Dupont</div>
+            <div class="source"><div class="source-dot"></div>Smart Fleet</div>
+            <div class="fraicheur">En temps réel</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="etape">
+        <div class="etape-num">4</div>
+        <div class="etape-content">
+          <div class="etape-title">Notification client</div>
+          <div class="etape-details">
+            <div>Client notifié par email</div>
+            <div class="source"><div class="source-dot"></div>Smart Fleet</div>
+            <div class="fraicheur">Il y a 1h</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="btn-group">
+      <button class="btn btn-rejeter">Rejeter</button>
+      <button class="btn btn-modifier">Modifier</button>
+      <button class="btn btn-valider">Valider</button>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,56 @@
+# Dépendances et outils
+target/
+**/target/
+*.class
+*.jar
+*.war
+*.ear
+*.zip
+*.tar.gz
+
+# IDE
+.idea/
+.vscode/
+*.iml
+.classpath
+.project
+.settings/
+*.ipr
+*.iws
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Environnement (secrets locaux — ne jamais committer)
+.env
+.env.local
+
+# Docker
+.dockerignore
+
+# Logs
+*.log
+logs/
+
+# Build
+dist/
+build/
+*.egg-info/
+__pycache__/
+*.pyc
+
+# Node
+node_modules/
+.pnpm-store/
+.bun/
+.vite/
+dist/
+*.tsbuildinfo
+
+# Données géographiques générées (gros fichiers : PBF, tuiles, GeoJSONSeq, SQL)
+data/out/
+
+# Kubernetes
+*.kubeconfig

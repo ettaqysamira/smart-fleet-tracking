@@ -1,0 +1,4 @@
+# Profil de développement : appels directs sans X-Internal-Token (débogage uniquement).
+smartfleet:
+  security:
+    bypass-internal-token: true

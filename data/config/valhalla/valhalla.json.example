@@ -1,0 +1,20 @@
+{
+  "_comment": "Configuration de reference Valhalla. En pratique elle est generee automatiquement par 02_build_valhalla_tiles.sh (valhalla_build_config) et ecrite dans data/out/valhalla.json.",
+  "mjolnir": {
+    "tile_dir": "/data/tiles",
+    "concurrency": 4,
+    "logging": { "type": "std_err", "level": "info" }
+  },
+  "loki": {},
+  "thor": {},
+  "odin": {},
+  "sif": {},
+  "meili": {},
+  "directions": {},
+  "tyr": {},
+  "httpd": {
+    "service": { "listen": "0.0.0.0", "port": 8002 }
+  },
+  "service_limits": {},
+  "logging": { "type": "std_err", "level": "info" }
+}

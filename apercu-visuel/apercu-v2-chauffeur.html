@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Fleet — Chauffeur</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg-page: #F8FAFC;
+      --surface: #FFFFFF;
+      --surface-2: #F1F5F9;
+      --text: #0F172A;
+      --text-secondary: #64748B;
+      --accent: #0F6BDE;
+      --border: #CBD5E1;
+      --status-reel: #16A34A;
+      --status-simule: #F59E0B;
+      --status-mission: #0F6BDE;
+      --radius: 10px;
+      --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    }
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, sans-serif; background: var(--bg-page); color: var(--text); margin: 0; padding: 0; }
+    .mobile-frame { width: 100%; max-width: 390px; height: 740px; background: var(--surface); border: 1px solid var(--border); border-radius: 24px; overflow: hidden; margin: 20px auto; box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1); }
+    .mobile-header { background: var(--surface-2); border-bottom: 1px solid var(--border); padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; }
+    .mobile-title { font-size: 1.125rem; font-weight: 600; }
+    .statut-pilule { display: flex; align-items: center; gap: 8px; font-size: 0.875rem; font-weight: 600; border-radius: 9999px; padding: 6px 12px; background: rgba(22, 163, 74, 0.1); color: var(--status-reel); border: 1px solid rgba(22, 163, 74, 0.3); }
+    .mission-mobile { padding: 16px; overflow-y: auto; height: calc(100% - 128px); }
+    .etape-mobile { margin-top: 16px; padding: 14px; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius); }
+    .etape-mobile .nom { font-weight: 600; color: var(--text); font-size: 0.875rem; }
+    .etape-mobile .heure { font-size: 0.75rem; color: var(--text-secondary); margin-top: 4px; }
+    .position-gps { margin-top: 16px; padding: 14px; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius); display: flex; align-items: center; gap: 10px; }
+    .point-gps { width: 10px; height: 10px; border-radius: 50%; background: var(--status-simule); box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.25); }
+    .position-gps .label { font-size: 0.75rem; color: var(--text-secondary); }
+    .simule-tag { font-size: 0.625rem; font-weight: 600; color: #92400E; background: #FEF3C7; padding: 2px 6px; border-radius: 4px; margin-left: auto; }
+    .bouton-tactile { width: calc(100% - 32px); margin: 12px 16px; padding: 14px; background: var(--accent); color: white; border: none; border-radius: 8px; font-weight: 600; font-size: 1rem; cursor: pointer; }
+    .navigation-basse { display: flex; justify-content: space-around; align-items: center; height: 72px; border-top: 1px solid var(--border); background: var(--surface-2); position: sticky; bottom: 0; }
+    .nav-item { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 12px; color: var(--text-secondary); font-size: 0.75rem; text-decoration: none; }
+    .nav-item.actif { color: var(--accent); }
+    .nav-item svg { width: 26px; height: 26px; fill: currentColor; }
+  </style>
+</head>
+<body>
+  <div class="mobile-frame">
+    <header class="mobile-header">
+      <div class="mobile-title">Mission en cours</div>
+      <div class="statut-pilule">Réel</div>
+    </header>
+
+    <div class="mission-mobile">
+      <div class="etape-mobile">
+        <div class="nom">Point de collecte</div>
+        <div class="heure">14:30 - 15 Rue des Lilas, Casablanca</div>
+      </div>
+      <div class="position-gps">
+        <div class="point-gps"></div>
+        <div class="label">Position GPS simulée</div>
+        <div class="simule-tag">Simulé</div>
+      </div>
+      <button class="bouton-tactile">Valider l'étape</button>
+    </div>
+
+    <nav class="navigation-basse">
+      <a href="#" class="nav-item actif">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 2L2 7.59l.86 14.01 10.14 3.8 10.14-3.8.86-14.01L12 2zm0 18.18L5.09 17l.86-12.91L12 4.5l6.05 1.59.86 12.91L12 20.18z"/></svg>
+        <span>Mission</span>
+      </a>
+      <a href="#" class="nav-item">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+        <span>Position</span>
+      </a>
+      <a href="#" class="nav-item">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+        <span>Alertes</span>
+      </a>
+      <a href="#" class="nav-item">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+        <span>Profil</span>
+      </a>
+    </nav>
+  </div>
+</body>
+</html>

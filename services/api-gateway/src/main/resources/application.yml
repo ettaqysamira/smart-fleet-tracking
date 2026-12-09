@@ -1,0 +1,45 @@
+server:
+  port: ${GATEWAY_PORT:8080}
+
+spring:
+  application:
+    name: api-gateway
+  config:
+    import: optional:configserver:http://config-server:8888
+  cloud:
+    gateway:
+      # Pas de routage automatique par découverte : les routes explicites ci-dessous
+      # appliquent systématiquement le filtre de sécurité avant de transmettre.
+      discovery:
+        locator:
+          enabled: false
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://discovery:8761/eureka
+  instance:
+    hostname: api-gateway
+
+# --- Sécurité inter-services (Étape 3b) ---
+jwt:
+  secret: ${JWT_SECRET:dev_jwt_secret_min_256_bits_a_changer}
+smartfleet:
+  security:
+    internal-token: ${INTERNAL_TOKEN:dev_internal_token_min_32_chars_a_changer}
+    bypass-internal-token: ${BYPASS_INTERNAL_TOKEN:false}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: always
+
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true

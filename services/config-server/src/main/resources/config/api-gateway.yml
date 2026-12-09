@@ -1,0 +1,39 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      discovery:
+        locator:
+          enabled: false
+          lower-case-service-id: true
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://discovery:8761/eureka
+  instance:
+    hostname: api-gateway
+
+jwt:
+  secret: ${JWT_SECRET:dev_jwt_secret_min_256_bits_a_changer}
+
+smartfleet:
+  security:
+    internal-token: ${INTERNAL_TOKEN:dev_internal_token_min_32_chars_a_changer}
+    bypass-internal-token: ${BYPASS_INTERNAL_TOKEN:false}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true

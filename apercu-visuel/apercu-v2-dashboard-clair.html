@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Fleet — Dashboard (Clair)</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.js" integrity="sha384-iU8HYtnGQ8Cy4zl7gbNMOhsDTTKX02BTXPTVP/vqAWIaTfM7isw76iyZCsjL2eVi" crossorigin="anonymous"></script>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg-page: #F8FAFC;
+      --surface: #FFFFFF;
+      --surface-2: #F1F5F9;
+      --text: #0F172A;
+      --text-secondary: #64748B;
+      --text-hover: #FFFFFF;
+      --accent: #0F6BDE;
+      --accent-text: #FFFFFF;
+      --border: #CBD5E1;
+      --status-reel: #16A34A;
+      --status-simule: #F59E0B;
+      --status-maintenance: #DC2626;
+      --status-mission: #0F6BDE;
+      --graph-a: #00579B;
+      --graph-b: #B45309;
+      --graph-c: #059669;
+      --graph-d: #B45F06;
+      --radius: 10px;
+      --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    }
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, sans-serif; background: var(--bg-page); color: var(--text); margin: 0; padding: 24px; }
+    .container { max-width: 1200px; margin: 0 auto; }
+    .grid { display: grid; gap: 1rem; }
+    .grid-cols-3 { grid-template-columns: 1fr 2fr 1fr; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem; }
+    .kpi-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem; text-align: center; position: relative; }
+    .kpi-card .mini-chart { height: 40px; margin-top: 0.5rem; }
+    .to-validate { background: rgba(245, 158, 11, 0.1); border-left: 4px solid var(--status-simule); }
+    .map-container { height: 400px; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius); display: flex; align-items: center; justify-content: center; color: var(--text-secondary); position: relative; }
+    .vehicle-card { position: absolute; bottom: 16px; right: 16px; background: rgba(255, 255, 255, 0.9); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem; backdrop-filter: blur(4px); }
+    .vehicle-badge { padding: 0.25rem 0.5rem; border-radius: 20px; font-size: 0.75rem; font-weight: 600; color: white; display: inline-block; margin: 0 0.25rem 0.5rem; }
+    .badge-reel { background: var(--status-reel); }
+    .badge-simule { background: var(--status-simule); }
+    .badge-maintenance { background: var(--status-maintenance); }
+    .badge-mission { background: var(--status-mission); }
+    .filters { display: flex; gap: 0.5rem; margin: 1rem 0; flex-wrap: wrap; }
+    .filter-btn { padding: 0.5rem 1rem; background: transparent; border: 1px solid var(--border); border-radius: 20px; font-size: 0.875rem; color: var(--text-secondary); cursor: pointer; }
+    .filter-btn.active { background: var(--accent); color: white; border-color: var(--accent); }
+    .layers-panel { position: absolute; top: 16px; right: 16px; background: rgba(255, 255, 255, 0.9); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem; backdrop-filter: blur(4px); }
+    .notification { position: fixed; bottom: 24px; right: 24px; background: rgba(255, 255, 255, 0.9); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem; display: flex; gap: 1rem; align-items: center; backdrop-filter: blur(4px); box-shadow: var(--shadow); }
+    .notification-btn { padding: 0.5rem 1rem; border-radius: 6px; font-weight: 600; cursor: pointer; }
+    .notification-btn.cancel { background: transparent; color: var(--text); border: 1px solid var(--border); }
+    .notification-btn.confirm { background: var(--accent); color: white; border: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1 style="color: var(--accent); margin-bottom: 1.5rem;">Tableau de bord — Smart Fleet</h1>
+
+    <div class="grid grid-cols-3 gap-4">
+      <!-- Colonne gauche: À valider -->
+      <div>
+        <div class="card to-validate" style="min-height: 200px;">
+          <h3>À valider</h3>
+          <p>Missions en brouillon, optimisations proposées, alertes à traiter</p>
+        </div>
+        <div class="kpi-card" style="margin-top: 1rem;">
+          <div class="valeur">4</div>
+          <div class="libelle">Alertes critiques</div>
+          <canvas class="mini-chart"></canvas>
+        </div>
+      </div>
+
+      <!-- Carte centrale -->
+      <div class="card" style="position: relative;">
+        <div class="map-container">
+          Carte<br>(Valhalla sur OpenStreetMap)
+          <div class="layers-panel">
+            <div>Couches:</div>
+            <label><input type="checkbox" checked> Écoles</label>
+            <label><input type="checkbox" checked> Restrictions</label>
+            <label><input type="checkbox" checked> Geofences</label>
+            <label><input type="checkbox" checked> Trafic simulé</label>
+          </div>
+          <div class="vehicle-card">
+            <h4>Véhicule sélectionné</h4>
+            <div>ID: VF-123</div>
+            <div>Statut: <span class="badge-mission">Mission</span></div>
+            <div>ETA: 14:30</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Colonne droite: Détail véhicule -->
+      <div>
+        <div class="card" style="min-height: 200px;">
+          <h3>Détail véhicule</h3>
+          <div class="vehicles">
+            <span class="vehicle-badge badge-reel">Réel (15)</span>
+            <span class="vehicle-badge badge-simule">Simulé (3)</span>
+            <span class="vehicle-badge badge-maintenance">Maintenance (2)</span>
+            <span class="vehicle-badge badge-mission">Mission (8)</span>
+          </div>
+        </div>
+        <div class="kpi-card" style="margin-top: 1rem;">
+          <div class="valeur">85%</div>
+          <div class="libelle">Taux d'utilisation</div>
+          <canvas class="mini-chart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filtres et notification -->
+    <div class="filters">
+      <button class="filter-btn active">Tous</button>
+      <button class="filter-btn">En route</button>
+      <button class="filter-btn">Arrêtés</button>
+      <button class="filter-btn">À risque</button>
+    </div>
+
+    <div class="notification">
+      <div>Action requise: Valider les optimisations proposées</div>
+      <button class="notification-btn cancel">Annuler</button>
+      <button class="notification-btn confirm">Confirmer</button>
+    </div>
+  </div>
+</body>
+</html>

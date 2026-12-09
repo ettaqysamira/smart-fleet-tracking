@@ -1,0 +1,4 @@
+# BBox Casablanca (lon_min lat_min lon_max lat_max)
+# Couvre : Derb Omar, EMSI Roudani, Port de Casablanca, Ain Sebaa, Sidi Maarouf, Bouskoura
+# Format osmium : left bottom right top (lon_min lat_min lon_max lat_max)
+-7.72 33.48 -7.50 33.68

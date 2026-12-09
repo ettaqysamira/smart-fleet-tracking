@@ -1,0 +1,1 @@
+"""routing-ai-service — routage camion, scoring explicable, VRP et détection d'anomalies."""

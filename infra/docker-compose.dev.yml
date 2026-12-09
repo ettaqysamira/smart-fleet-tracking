@@ -1,0 +1,37 @@
+services:
+  api-gateway:
+    depends_on:
+      auth-service:
+        condition: service_healthy
+      tracking-service:
+        condition: service_healthy
+
+  auth-service:
+    environment:
+      POSTGRES_HOST: postgres
+
+  fleet-service:
+    environment:
+      POSTGRES_HOST: postgres
+      RABBITMQ_HOST: rabbitmq
+
+  mission-service:
+    environment:
+      POSTGRES_HOST: postgres
+      RABBITMQ_HOST: rabbitmq
+
+  tracking-service:
+    ports:
+      - "${TRACKING_PORT:-8083}:8083"
+    environment:
+      POSTGRES_HOST: postgres
+      RABBITMQ_HOST: rabbitmq
+
+  routing-ai-service:
+    environment:
+      POSTGRES_HOST: postgres
+
+  simulator:
+    depends_on:
+      tracking-service:
+        condition: service_healthy
