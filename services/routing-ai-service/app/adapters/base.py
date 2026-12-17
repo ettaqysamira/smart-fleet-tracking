@@ -17,6 +17,7 @@ class RawRoute:
     distance_km: float
     duration_min: float
     polyline: str | None = None
+    geometry_geojson: dict | None = None
     points: list[tuple[float, float]] = field(default_factory=list)  # (lat, lon)
     source: str = "unknown"
     simulated: bool = False
@@ -32,6 +33,7 @@ class RoutingAdapter(Protocol):
         origin: PointLatLon,
         destination: PointLatLon,
         truck: TruckProfile,
+        stops: list[PointLatLon] | None = None,
     ) -> list[RawRoute]:
         """Retourne au moins une route ; peut échouer (l'appelant gère le fallback)."""
         ...

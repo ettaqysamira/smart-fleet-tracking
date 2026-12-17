@@ -6,6 +6,7 @@ import json
 import math
 import random
 import time
+from concurrent.futures import Future, ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from typing import Callable, Optional
 
@@ -36,7 +37,10 @@ class Simulator:
     def __init__(self, config: Optional[SimConfig] = None,
                  route_planner: Optional[RoutePlanner] = None):
         self.config = config or from_env()
-        self.planner = route_planner or RoutePlanner()
+        self.planner = route_planner or RoutePlanner(
+            valhalla_url=self.config.valhalla_url,
+            fleet_file=self.config.fleet_file,
+        )
         self.rng = random.Random(self.config.seed)
         self.routes: dict[str, list[tuple[float, float]]] = {}
 
@@ -85,7 +89,7 @@ class Simulator:
                                steps: int, interval_sec: int,
                                anomalies: dict[str, bool]) -> list[dict]:
         points = self._route_for(vehicle_index)
-        step_m = max(10.0, self.config.base_speed_kmh * 1000.0 / 3.6 * interval_sec)
+        step_m = max(10.0, self.config.base_speed_kmh / 3.6 * interval_sec)
         samples = self._sample_route(points, step_m)
         n = min(steps, max(1, len(samples)))
         hour = start_at.hour
@@ -143,38 +147,66 @@ class Simulator:
         """Flux en direct (blocant) : un cycle `frequency_sec` secondes par round."""
         vehicles = vehicles or self.config.vehicles
         frequency_sec = frequency_sec or self.config.frequency_sec
-        step_m = max(10.0, self.config.base_speed_kmh * 1000.0 / 3.6 * frequency_sec)
+        step_m = max(10.0, self.config.base_speed_kmh / 3.6 * frequency_sec)
         routes = {v: self._sample_route(self._route_for(v), step_m) for v in range(vehicles)}
-        round_no = 0
-        while True:
-            start_at = datetime.now(timezone.utc)
-            for v in range(vehicles):
-                samples = routes[v]
-                i = (round_no + v) % len(samples)
-                lat, lon = samples[i]
-                nxt = samples[(i + 1) % len(samples)]
-                speed = traffic_factor(start_at.hour) * self.config.base_speed_kmh * (0.9 + 0.2 * self.rng.random())
-                anomalies = choose_anomalies(self.rng, self._rates())
-                if anomalies["speeding"]:
-                    speed *= 1.7
-                if anomalies["stop"]:
-                    speed = 0.0
-                if anomalies["signal_loss"]:
-                    continue
-                pos = {
-                    "deviceId": f"SIM-{v:03d}",
-                    "lat": round(lat, 6),
-                    "lon": round(lon, 6),
-                    "speedKmh": round(speed, 1),
-                    "heading": round(bearing(lat, lon, nxt[0], nxt[1]), 1),
-                    "recordedAt": start_at.strftime("%Y-%m-%dT%H:%M:%SZ"),
-                    "source": SOURCE,
-                    "simulated": SIMULATED,
-                }
-                if send:
-                    send(pos)
-            round_no += 1
-            time.sleep(frequency_sec)
+        phases = {v: v % max(1, 2 * len(routes[v]) - 2) for v in range(vehicles)}
+        in_flight: dict[str, Future] = {}
+
+        def report_send_result(future: Future, device_id: str) -> None:
+            if in_flight.get(device_id) is future:
+                in_flight.pop(device_id, None)
+            try:
+                future.result()
+            except Exception as exc:
+                print(f"[SIMULÉ] Échec injection {device_id}: {exc}")
+
+        with ThreadPoolExecutor(max_workers=max(1, vehicles), thread_name_prefix="gps") as executor:
+            while True:
+                cycle_started = time.monotonic()
+                start_at = datetime.now(timezone.utc)
+                for v in range(vehicles):
+                    samples = routes[v]
+                    if len(samples) < 2:
+                        continue
+                    period = 2 * len(samples) - 2
+                    phase = phases[v] % period
+                    returning = phase >= len(samples)
+                    i = phase if not returning else period - phase
+                    nxt_index = i - 1 if returning or i == len(samples) - 1 else i + 1
+                    lat, lon = samples[i]
+                    nxt = samples[nxt_index]
+                    speed = traffic_factor(start_at.hour) * self.config.base_speed_kmh * (0.9 + 0.2 * self.rng.random())
+                    anomalies = choose_anomalies(self.rng, self._rates())
+                    if anomalies["speeding"]:
+                        speed *= 1.7
+                    if anomalies["stop"]:
+                        speed = 0.0
+                    else:
+                        phases[v] = (phase + 1) % period
+                    if anomalies["signal_loss"]:
+                        continue
+                    pos = {
+                        "deviceId": f"SIM-{v:03d}",
+                        "lat": round(lat, 6),
+                        "lon": round(lon, 6),
+                        "speedKmh": round(speed, 1),
+                        "heading": round(bearing(lat, lon, nxt[0], nxt[1]), 1),
+                        "recordedAt": start_at.strftime("%Y-%m-%dT%H:%M:%SZ"),
+                        "source": SOURCE,
+                        "simulated": SIMULATED,
+                    }
+                    if send:
+                        device_id = pos["deviceId"]
+                        pending = in_flight.get(device_id)
+                        if pending is None or pending.done():
+                            future = executor.submit(send, pos)
+                            in_flight[device_id] = future
+                            future.add_done_callback(
+                                lambda result, current_device=device_id: report_send_result(result, current_device)
+                            )
+                remaining = frequency_sec - (time.monotonic() - cycle_started)
+                if remaining > 0:
+                    time.sleep(remaining)
 
     def generate_history(self, weeks: Optional[int] = None,
                          output: str = "simulation_history.jsonl") -> int:

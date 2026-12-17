@@ -1,6 +1,7 @@
 package ma.emsi.smartfleet.fleet.domain;
 
 import jakarta.persistence.*;
+import java.math.BigDecimal;
 import java.time.Instant;
 
 /** Profil camion : gabarit, poids, consommation. */
@@ -34,7 +35,7 @@ public class VehicleProfile {
     private Integer payloadKg;
 
     @Column(name = "consumption_l_per_100km", nullable = false)
-    private Double consumptionLPer100Km;
+    private BigDecimal consumptionLPer100Km;
 
     @Column(name = "created_at", nullable = false)
     private Instant createdAt = Instant.now();
@@ -44,7 +45,7 @@ public class VehicleProfile {
 
     public VehicleProfile(Long companyId, String name, Integer maxWeightKg,
                           Integer heightCm, Integer widthCm, Integer lengthCm,
-                          Integer payloadKg, Double consumptionLPer100Km) {
+                          Integer payloadKg, BigDecimal consumptionLPer100Km) {
         this.companyId = companyId;
         this.name = name;
         this.maxWeightKg = maxWeightKg;
@@ -63,7 +64,7 @@ public class VehicleProfile {
     public Integer getWidthCm() { return widthCm; }
     public Integer getLengthCm() { return lengthCm; }
     public Integer getPayloadKg() { return payloadKg; }
-    public Double getConsumptionLPer100Km() { return consumptionLPer100Km; }
+    public BigDecimal getConsumptionLPer100Km() { return consumptionLPer100Km; }
     public Instant getCreatedAt() { return createdAt; }
 
     public void setCompanyId(Long companyId) { this.companyId = companyId; }
@@ -73,5 +74,5 @@ public class VehicleProfile {
     public void setWidthCm(Integer widthCm) { this.widthCm = widthCm; }
     public void setLengthCm(Integer lengthCm) { this.lengthCm = lengthCm; }
     public void setPayloadKg(Integer payloadKg) { this.payloadKg = payloadKg; }
-    public void setConsumptionLPer100Km(Double consumptionLPer100Km) { this.consumptionLPer100Km = consumptionLPer100Km; }
+    public void setConsumptionLPer100Km(BigDecimal consumptionLPer100Km) { this.consumptionLPer100Km = consumptionLPer100Km; }
 }

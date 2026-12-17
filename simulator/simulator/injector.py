@@ -6,6 +6,7 @@ import json
 import time
 import urllib.error
 import urllib.request
+from threading import Lock
 from typing import Optional
 
 from .config import SimConfig
@@ -16,6 +17,7 @@ class PositionInjector:
         self.config = config
         self.token: Optional[str] = None
         self.expires_at: float = 0.0
+        self._auth_lock = Lock()
 
     @classmethod
     def from_env(cls) -> "PositionInjector":
@@ -43,9 +45,11 @@ class PositionInjector:
         raise RuntimeError("Authentification indisponible après plusieurs tentatives")
 
     def _headers(self) -> dict:
-        if self.token is None or time.time() > self.expires_at:
-            self._login()
-        return {"Content-Type": "application/json", "Authorization": f"Bearer {self.token}"}
+        with self._auth_lock:
+            if self.token is None or time.time() > self.expires_at:
+                self._login()
+            token = self.token
+        return {"Content-Type": "application/json", "Authorization": f"Bearer {token}"}
 
     def send(self, position: dict) -> None:
         data = json.dumps(position).encode("utf-8")

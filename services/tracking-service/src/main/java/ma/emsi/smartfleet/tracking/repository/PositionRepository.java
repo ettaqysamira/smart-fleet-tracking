@@ -17,11 +17,11 @@ import java.util.Optional;
 @Repository
 public interface PositionRepository extends JpaRepository<Position, Long> {
 
-    List<Position> findByDeviceIdAndRecordedAtBetweenOrderByRecordedAtDesc(String deviceId,
-                                                                           Instant from, Instant to);
+    List<Position> findByCompanyIdAndDeviceIdAndRecordedAtBetweenOrderByRecordedAtDesc(
+            Long companyId, String deviceId, Instant from, Instant to);
 
-    Optional<Position> findTopByDeviceIdAndRecordedAtLessThanAndStatusOrderByRecordedAtDesc(
-            String deviceId, Instant before, PositionStatus status);
+    Optional<Position> findTopByCompanyIdAndDeviceIdAndRecordedAtLessThanAndStatusOrderByRecordedAtDesc(
+            Long companyId, String deviceId, Instant before, PositionStatus status);
 
     List<Position> findByCompanyIdAndRecordedAtBetweenOrderByRecordedAtDesc(Long companyId,
                                                                             Instant from, Instant to);
@@ -32,7 +32,10 @@ public interface PositionRepository extends JpaRepository<Position, Long> {
     void quarantine(@Param("id") Long id, @Param("status") PositionStatus status,
                     @Param("reason") String reason);
 
-    boolean existsByDeviceIdAndRecordedAtBetween(String deviceId, Instant from, Instant to);
+    boolean existsByCompanyIdAndDeviceIdAndRecordedAtBetween(
+            Long companyId, String deviceId, Instant from, Instant to);
+
+    List<Position> findByCompanyIdAndTripIdOrderByRecordedAtAsc(Long companyId, Long tripId);
 
     List<Position> findByCompanyIdAndStatus(Long companyId, PositionStatus status);
 }

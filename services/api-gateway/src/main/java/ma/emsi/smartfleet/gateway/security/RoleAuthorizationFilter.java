@@ -45,7 +45,7 @@ public class RoleAuthorizationFilter implements GatewayFilter {
             if (role == null || !role.equals("ADMIN")) {
                 return problem.write(exchange, HttpStatus.FORBIDDEN, "Rôle insuffisant (ADMIN requis)");
             }
-        } else if (isTrackingZoneWrite(path) || isAlertAck(path)) {
+        } else if (isTrackingZoneWrite(path) || isTrackingPointWrite(path) || isAlertAck(path)) {
             if (role == null || !(role.equals("ADMIN") || role.equals("DISPATCHER"))) {
                 return problem.write(exchange, HttpStatus.FORBIDDEN,
                         "Rôle insuffisant (ADMIN ou DISPATCHER requis)");
@@ -64,6 +64,10 @@ public class RoleAuthorizationFilter implements GatewayFilter {
 
     private static boolean isTrackingZoneWrite(String path) {
         return path.startsWith("/api/v1/tracking/zones");
+    }
+
+    private static boolean isTrackingPointWrite(String path) {
+        return path.startsWith("/api/v1/tracking/points");
     }
 
     private static boolean isAlertAck(String path) {

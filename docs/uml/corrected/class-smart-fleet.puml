@@ -1,0 +1,275 @@
+@startuml
+title Diagramme de classes — Smart Fleet (corrigé UML)
+
+left to right direction
+skinparam shadowing false
+skinparam linetype ortho
+skinparam classAttributeIconSize 0
+skinparam defaultFontName Arial
+skinparam packageStyle rectangle
+
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #334155
+  ArrowColor #475569
+  FontColor #0F172A
+}
+
+package "Identité et sécurité" #E8F0FE {
+  class Entreprise {
+    +id : UUID {PK}
+    +nom : String
+    +adresse : String
+    +actif : Boolean
+  }
+
+  class Utilisateur {
+    +id : UUID {PK}
+    +nom : String
+    +prenom : String
+    +email : String {unique}
+    +motDePasseHash : String
+    +actif : Boolean
+  }
+
+  enum Role {
+    ADMINISTRATEUR
+    GESTIONNAIRE
+    CONDUCTEUR
+  }
+
+  class RegleSeuil {
+    +id : UUID {PK}
+    +vitesseMaxKmh : Decimal
+    +arretProlongeMin : Integer
+    +variationConsoPct : Decimal
+  }
+}
+
+package "Flotte" #EAF6E5 {
+  class Vehicule {
+    +id : UUID {PK}
+    +immatriculation : String {unique}
+    +marque : String
+    +modele : String
+    +type : TypeVehicule
+    +statut : StatutVehicule
+    +capaciteReservoirLitres : Decimal
+    +consommationNominaleL100 : Decimal
+    +dateExpImmat : Date
+    +dateExpAssur : Date
+  }
+
+  class ProfilCamion {
+    +id : UUID {PK}
+    +poidsMaxKg : Decimal
+    +chargeUtileKg : Decimal
+    +hauteurM : Decimal
+    +largeurM : Decimal
+    +longueurM : Decimal
+  }
+
+  class Conducteur {
+    +id : UUID {PK}
+    +nom : String
+    +prenom : String
+    +telephone : String
+    +numeroPermis : String {unique}
+    +categoriePermis : String
+    +dateExpirationPermis : Date
+    +statut : StatutConducteur
+  }
+
+  class Affectation {
+    +id : UUID {PK}
+    +dateDebut : Instant
+    +dateFin : Instant [0..1]
+    +active : Boolean
+  }
+
+  enum TypeVehicule {
+    LEGER
+    PORTEUR
+    SEMI
+    FRIGO
+  }
+
+  enum StatutVehicule {
+    EN_SERVICE
+    EN_MAINTENANCE
+    HORS_SERVICE
+  }
+
+  enum StatutConducteur {
+    DISPONIBLE
+    EN_MISSION
+    INDISPONIBLE
+  }
+}
+
+package "Tracking" #EEF7E9 {
+  class DispositifGPS {
+    +id : UUID {PK}
+    +deviceCode : String {unique}
+    +modeleBoitier : String
+    +actif : Boolean
+    +derniereCommunication : Instant
+  }
+
+  class Point {
+    +id : Long {PK}
+    +nom : String
+    +longitude : Double
+    +latitude : Double
+    +rayonM : Integer
+    +geom : Point(SRID 4326)
+  }
+
+  class Trajet {
+    +idTraj : Long {PK}
+    +dateDebut : Instant
+    +dateFin : Instant [0..1]
+    +dureeS : Long
+    +distanceM : Double
+    +vitesseMoyKmh : Decimal
+    +pointDepartId : Long [0..1]
+    +pointArriveeId : Long [0..1]
+  }
+
+  class Passage {
+    +id : Long {PK}
+    +tripId : Long {FK}
+    +pointId : Long {FK}
+    +heurePassage : Instant
+  }
+
+  class Position {
+    +id : Long {PK}
+    +latitude : Double
+    +longitude : Double
+    +geom : Point(SRID 4326)
+    +vitesseKmh : Decimal
+    +capDegres : Decimal
+    +horodatage : Instant
+    +tripId : Long [0..1] {FK}
+    +qualite : QualitePosition
+  }
+
+  enum QualitePosition {
+    VALIDE
+    DOUBLON
+    REJETEE
+  }
+}
+
+package "Opérations" #FFF6D8 {
+  class Mission {
+    +id : UUID {PK}
+    +reference : String {unique}
+    +pointDepart : String
+    +pointArrivee : String
+    +departLatLon : String
+    +arriveeLatLon : String
+    +chargeKg : Decimal
+    +statut : StatutMission
+  }
+
+  enum StatutMission {
+    BROUILLON
+    ASSIGNEE
+    EN_COURS
+    TERMINEE
+  }
+}
+
+package "Alertes et métriques" #FDECEC {
+  class Alerte {
+    +id : UUID {PK}
+    +type : TypeAlerte
+    +gravite : GraviteAlerte
+    +statut : StatutAlerte
+    +message : String
+    +valeur : Decimal [0..1]
+    +geom : Point(SRID 4326) [0..1]
+    +horodatage : Instant
+  }
+
+  class Consommation {
+    +id : UUID {PK}
+    +dateReleve : LocalDate
+    +litresConsommes : Decimal
+    +distanceKm : Decimal
+    +heuresConduite : Decimal
+    +efficaciteLh : Decimal
+    +coutEstimeMad : Decimal
+    +anomalie : Boolean
+  }
+
+  enum TypeAlerte {
+    VITESSE
+    ARRET_PROLONGE
+    PERTE_SIGNAL
+    CONSOMMATION
+  }
+
+  enum GraviteAlerte {
+    MINEURE
+    MAJEURE
+    CRITIQUE
+  }
+
+  enum StatutAlerte {
+    NON_LUE
+    EN_COURS
+    RESOLUE
+  }
+}
+
+' Identité : un conducteur est un utilisateur authentifié avec un profil métier.
+Entreprise "1" -- "0..*" Utilisateur : possède >
+Role "1" -- "0..*" Utilisateur : attribue >
+Utilisateur "1" -- "0..1" Conducteur : profil conducteur >
+Entreprise "1" -- "0..*" RegleSeuil : configure >
+
+' Flotte et affectations.
+Entreprise "1" -- "0..*" Vehicule : possède >
+Vehicule "1" -- "1" ProfilCamion : utilise >
+Entreprise "1" -- "0..*" Conducteur : emploie >
+Vehicule "1" -- "0..*" Affectation : historique >
+Conducteur "1" -- "0..*" Affectation : historique >
+
+' Le dispositif GPS est une classe technique, jamais un acteur de cas d'utilisation.
+Vehicule "1" -- "0..*" DispositifGPS : est équipé de >
+DispositifGPS "1" -- "0..*" Position : produit >
+Vehicule "1" -- "0..*" Position : possède >
+Vehicule "1" -- "0..*" Trajet : effectue >
+DispositifGPS "1" -- "0..*" Trajet : enregistre >
+Trajet "1" -- "0..*" Position : regroupe >
+Trajet "0..*" -- "0..1" Point : départ (#PtDep) >
+Trajet "0..*" -- "0..1" Point : arrivée (#PtArr) >
+Trajet "1" -- "0..*" Passage : contient >
+Point "1" -- "0..*" Passage : est traversé par >
+
+' Missions, alertes et consommation.
+Vehicule "1" -- "0..*" Mission : concerne >
+Conducteur "0..1" -- "0..*" Mission : exécute >
+Vehicule "1" -- "0..*" Alerte : déclenche >
+Mission "0..1" -- "0..*" Alerte : contextualise >
+RegleSeuil "0..1" -- "0..*" Alerte : détecte >
+Vehicule "1" -- "0..*" Consommation : mesure >
+Conducteur "0..1" -- "0..*" Consommation : relevé par >
+
+note right of DispositifGPS
+  Source technique externe
+  (boîtier GPS / Traccar).
+  Ce n'est pas un acteur UML
+  du diagramme de cas d'utilisation.
+end note
+
+note bottom of Position
+  Les positions valides sont historisées
+  dans PostgreSQL/PostGIS avec un index
+  spatial sur geom et une FK trip_id.
+end note
+
+@enduml

@@ -26,6 +26,8 @@ services:
     environment:
       POSTGRES_HOST: postgres
       RABBITMQ_HOST: rabbitmq
+      SPRING_PROFILES_ACTIVE: dev-direct
+      BYPASS_INTERNAL_TOKEN: "true"
 
   routing-ai-service:
     environment:

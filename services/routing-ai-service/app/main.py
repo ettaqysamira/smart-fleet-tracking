@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import urllib.request
+from datetime import datetime, timezone
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
@@ -15,10 +16,13 @@ from .schemas import (
     PositionSample,
     RouteCompareRequest,
     RouteCompareResponse,
+    RoutePlanRequest,
+    RoutePlanResponse,
     VRPRequest,
     VRPResponse,
 )
-from .services.compare import compare_routes
+from .adapters import ValhallaAdapter
+from .services.compare import RoutingUnavailableError, compare_routes
 from .services.detection import detect_deviation, detect_outliers
 from .services.vrp import solve_vrp
 
@@ -65,7 +69,59 @@ def _routing_source() -> str:
 @app.post("/api/v1/routes/compare", response_model=RouteCompareResponse)
 def routes_compare(request: RouteCompareRequest) -> RouteCompareResponse:
     """Compare au moins deux routes (cas directeur : Derb Omar → EMSI Roudani)."""
-    return compare_routes(request)
+    try:
+        return compare_routes(request)
+    except RoutingUnavailableError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+
+
+@app.post("/api/v1/routes/plan", response_model=RoutePlanResponse)
+def routes_plan(request: RoutePlanRequest) -> RoutePlanResponse:
+    """Calcule un trajet routier réel sans jamais produire de ligne de repli."""
+    try:
+        routes = ValhallaAdapter().route(
+            request.origin,
+            request.destination,
+            request.truck,
+            request.stops,
+        )
+    except Exception as exc:
+        raise HTTPException(
+            status_code=503,
+            detail=f"Routage indisponible : Valhalla n’a pas pu calculer le trajet ({exc})",
+        ) from exc
+
+    if not routes or len(routes[0].points) < 2:
+        raise HTTPException(
+            status_code=503,
+            detail="Routage indisponible : aucune géométrie routière valide n’a été renvoyée",
+        )
+
+    route = routes[0]
+    if any(
+        not (-90 <= lat <= 90 and -180 <= lon <= 180)
+        for lat, lon in route.points
+    ):
+        raise HTTPException(
+            status_code=503,
+            detail="Routage indisponible : la géométrie renvoyée contient des coordonnées invalides",
+        )
+    geometry = route.geometry_geojson or {
+        "type": "LineString",
+        "coordinates": [[lon, lat] for lat, lon in route.points],
+    }
+    return RoutePlanResponse(
+        geometry_geojson=geometry,
+        geometry_polyline=route.polyline,
+        distance_km=route.distance_km,
+        duration_min=route.duration_min,
+        source=route.source,
+        meta={
+            "source": route.source,
+            "generated_at": datetime.now(timezone.utc),
+            "simulated": False,
+        },
+    )
 
 
 @app.post("/api/v1/vrp/solve", response_model=VRPResponse)

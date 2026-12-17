@@ -5,15 +5,14 @@ services:
   # Valhalla (routage camion) - conteneur des tuiles construites par l'etape 2.
   ########################################################################
   valhalla:
-    image: ${VALHALLA_IMAGE:-valhalla/valhalla:latest}
+    image: ${VALHALLA_IMAGE:-ghcr.io/valhalla/valhalla:latest}
     container_name: smartfleet-valhalla
     restart: unless-stopped
-    command: ["valhalla", "-c", "/data/valhalla.json"]
+    command: ["valhalla_service", "/data/valhalla.json", "1"]
     ports:
       - "${VALHALLA_PORT:-8002}:8002"
     volumes:
-      - ../data/out/tiles:/data/tiles
-      - ../data/out/valhalla.json:/data/valhalla.json:ro
+      - valhalla_data:/data
     healthcheck:
       test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/8002' || exit 1"]
       interval: 30s
@@ -28,5 +27,10 @@ networks:
     # Réseau partagé avec la pile principale (infra/docker-compose.yml) : ainsi
     # routing-ai-service peut joindre Valhalla par son nom DNS Docker (valhalla:8002).
     # Nécessite d'avoir démarré la pile principale (`make up`) avant ce service.
-    external:
-      name: smartfleet-net
+    name: smartfleet-net
+    external: true
+
+volumes:
+  valhalla_data:
+    name: ${VALHALLA_DATA_VOLUME:-smartfleet-valhalla-data}
+    external: true

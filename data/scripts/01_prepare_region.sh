@@ -28,10 +28,11 @@ if [ "${REGION:-morocco}" = "casablanca" ]; then
   if [ ! -f "$PBF" ]; then
     log "Decoupage bbox Casablanca via osmium..."
     mkdir -p "$REGION_DIR"
-    docker run --rm \
-      -v "$(cd "$BASE_DIR/data/out" && pwd)":/data \
-      "${OSMIUM_IMAGE:-osmcode/osmium-tool:latest}" \
-      osmium extract --bbox "$BBOX_CASABLANCA" --output-prefix /data/region/ -o /data/region/casablanca.osm.pbf /data/raw/morocco-latest.osm.pbf
+    read -r BBOX_WEST BBOX_SOUTH BBOX_EAST BBOX_NORTH <<< "$BBOX_CASABLANCA"
+    MSYS_NO_PATHCONV=1 docker run --rm \
+      --mount "type=bind,source=$DATA_OUT_MOUNT,target=/data" \
+      "${OSMIUM_IMAGE:-iboates/osmium:1.19.0}" \
+      extract --bbox "$BBOX_WEST,$BBOX_SOUTH,$BBOX_EAST,$BBOX_NORTH" -o /data/region/casablanca.osm.pbf /data/raw/morocco-latest.osm.pbf
   fi
   log "PBF region prêt: $PBF"
 else

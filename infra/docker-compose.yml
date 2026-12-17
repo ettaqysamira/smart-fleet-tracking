@@ -272,6 +272,8 @@ services:
     container_name: smartfleet-simulator
     restart: "no"
     env_file: ../.env
+    environment:
+      SIM_FLEET_FILE: /app/config/fleet-demo.json
     depends_on:
       api-gateway:
         condition: service_healthy

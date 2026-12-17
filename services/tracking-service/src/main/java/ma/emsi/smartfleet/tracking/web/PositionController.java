@@ -4,6 +4,7 @@ import ma.emsi.smartfleet.tracking.domain.PositionStatus;
 import ma.emsi.smartfleet.tracking.security.CompanyContext;
 import ma.emsi.smartfleet.tracking.service.PositionService;
 import ma.emsi.smartfleet.tracking.web.dto.LatestPositionResponse;
+import ma.emsi.smartfleet.tracking.web.dto.PassageResponse;
 import ma.emsi.smartfleet.tracking.web.dto.PositionRequest;
 import ma.emsi.smartfleet.tracking.web.dto.PositionResponse;
 import ma.emsi.smartfleet.tracking.web.dto.TripResponse;
@@ -37,35 +38,47 @@ public class PositionController {
     }
 
     @GetMapping("/devices/{deviceId}/latest")
-    public ResponseEntity<LatestPositionResponse> latest(@PathVariable String deviceId) {
+    public ResponseEntity<LatestPositionResponse> latest(@PathVariable("deviceId") String deviceId) {
         Long companyId = CompanyContext.require();
-        var p = positionService.previousPosition(deviceId, Instant.now().plusSeconds(60));
+        var p = positionService.previousPosition(companyId, deviceId, Instant.now().plusSeconds(60));
         if (p == null || !p.getCompanyId().equals(companyId)) {
             return ResponseEntity.notFound().build();
         }
         return ResponseEntity.ok(new LatestPositionResponse(
                 p.getDeviceId(), p.getLat(), p.getLon(), p.getSpeedKmh(), p.getHeading(),
-                p.getRecordedAt(), p.isSimulated(), p.getSource()));
+                p.getRecordedAt(), p.isSimulated(), p.getSource(), p.getTripId()));
     }
 
     @GetMapping("/devices/{deviceId}/positions")
-    public ResponseEntity<List<PositionResponse>> positions(@PathVariable String deviceId,
-                                                            @RequestParam Instant from,
-                                                            @RequestParam Instant to) {
+    public ResponseEntity<List<PositionResponse>> positions(@PathVariable("deviceId") String deviceId,
+                                                            @RequestParam("from") Instant from,
+                                                            @RequestParam("to") Instant to) {
         Long companyId = CompanyContext.require();
         return ResponseEntity.ok(positionService.positionsInWindow(companyId, deviceId, from, to));
     }
 
     @GetMapping("/trips")
-    public ResponseEntity<List<TripResponse>> trips(@RequestParam Instant from,
-                                                    @RequestParam Instant to) {
+    public ResponseEntity<List<TripResponse>> trips(@RequestParam("from") Instant from,
+                                                    @RequestParam("to") Instant to) {
         Long companyId = CompanyContext.require();
         return ResponseEntity.ok(positionService.tripsInWindow(companyId, from, to));
     }
 
     @GetMapping("/trips/{id}")
-    public ResponseEntity<TripResponse> trip(@PathVariable Long id) {
+    public ResponseEntity<TripResponse> trip(@PathVariable("id") Long id) {
         Long companyId = CompanyContext.require();
         return ResponseEntity.ok(positionService.trip(companyId, id));
+    }
+
+    @GetMapping("/trips/{id}/positions")
+    public ResponseEntity<List<PositionResponse>> tripPositions(@PathVariable("id") Long id) {
+        Long companyId = CompanyContext.require();
+        return ResponseEntity.ok(positionService.positionsForTrip(companyId, id));
+    }
+
+    @GetMapping("/trips/{id}/passages")
+    public ResponseEntity<List<PassageResponse>> tripPassages(@PathVariable("id") Long id) {
+        Long companyId = CompanyContext.require();
+        return ResponseEntity.ok(positionService.passagesForTrip(companyId, id));
     }
 }

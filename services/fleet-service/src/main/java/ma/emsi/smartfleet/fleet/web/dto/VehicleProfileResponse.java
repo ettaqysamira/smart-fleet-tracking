@@ -17,6 +17,6 @@ public record VehicleProfileResponse(
     public static VehicleProfileResponse from(VehicleProfile p) {
         return new VehicleProfileResponse(p.getId(), p.getCompanyId(), p.getName(),
                 p.getMaxWeightKg(), p.getHeightCm(), p.getWidthCm(), p.getLengthCm(),
-                p.getPayloadKg(), p.getConsumptionLPer100Km());
+                p.getPayloadKg(), p.getConsumptionLPer100Km().doubleValue());
     }
 }

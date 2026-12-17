@@ -12,10 +12,11 @@ import java.util.Optional;
 @Repository
 public interface StopRepository extends JpaRepository<Stop, Long> {
 
-    List<Stop> findByDeviceIdOrderByStartAtDesc(String deviceId);
+    List<Stop> findByCompanyIdAndDeviceIdOrderByStartAtDesc(Long companyId, String deviceId);
 
     List<Stop> findByCompanyIdAndStartAtBetweenOrderByStartAtDesc(Long companyId,
                                                                   Instant from, Instant to);
 
-    Optional<Stop> findFirstByDeviceIdAndEndAtIsNullOrderByStartAtDesc(String deviceId);
+    Optional<Stop> findFirstByCompanyIdAndDeviceIdAndEndAtIsNullOrderByStartAtDesc(
+            Long companyId, String deviceId);
 }

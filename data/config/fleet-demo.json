@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "companyId": 1,
+  "refreshIntervalSeconds": 2,
+  "map": { "center": { "lat": 33.5900, "lon": -7.6100 }, "zoom": 12 },
+  "vehicles": [
+    {
+      "id": "SF-214", "deviceId": "SIM-000", "name": "Atlas 214", "driver": "Youssef El Amrani", "initials": "YA",
+      "status": "En route", "eta": "14:25", "speedKmh": 41, "fuelPct": 64, "temperatureC": 18, "heading": 225,
+      "route": { "departure": { "id": "derb_omar", "label": "Derb Omar", "lat": 33.5880, "lon": -7.6120 }, "stops": [{ "id": "maarif", "label": "Maârif", "lat": 33.5900, "lon": -7.6250 }], "arrival": { "id": "emsi_roudani", "label": "EMSI Roudani", "lat": 33.5777, "lon": -7.6372 } },
+      "position": { "lat": 33.5856, "lon": -7.6205 }, "progress": 0.18, "updatedAt": "2026-12-17T10:42:00Z", "source": "simulateur", "simulated": true
+    },
+    {
+      "id": "SF-089", "deviceId": "SIM-001", "name": "Atlas 089", "driver": "Nadia Bennani", "initials": "NB",
+      "status": "En route", "eta": "15:10", "speedKmh": 32, "fuelPct": 72, "temperatureC": 16, "heading": 180,
+      "route": { "departure": { "id": "casa_port", "label": "Port de Casablanca", "lat": 33.6047, "lon": -7.6239 }, "stops": [{ "id": "derb_omar", "label": "Derb Omar", "lat": 33.5880, "lon": -7.6120 }], "arrival": { "id": "maarif", "label": "Maârif", "lat": 33.5900, "lon": -7.6250 } },
+      "position": { "lat": 33.5992, "lon": -7.6210 }, "progress": 0.24, "updatedAt": "2026-12-17T10:42:00Z", "source": "simulateur", "simulated": true
+    },
+    {
+      "id": "SF-301", "deviceId": "SIM-002", "name": "Atlas 301", "driver": "Omar Chraibi", "initials": "OC",
+      "status": "À risque", "eta": "16:40", "speedKmh": 39, "fuelPct": 31, "temperatureC": 24, "heading": 250,
+      "route": { "departure": { "id": "ain_sebaa", "label": "Aïn Sebaâ", "lat": 33.6040, "lon": -7.5400 }, "stops": [{ "id": "casa_port", "label": "Port de Casablanca", "lat": 33.6047, "lon": -7.6239 }], "arrival": { "id": "emsi_roudani", "label": "EMSI Roudani", "lat": 33.5777, "lon": -7.6372 } },
+      "position": { "lat": 33.6005, "lon": -7.5700 }, "progress": 0.31, "updatedAt": "2026-12-17T10:42:00Z", "source": "simulateur", "simulated": true
+    },
+    {
+      "id": "SF-117", "deviceId": "SIM-003", "name": "Atlas 117", "driver": "Salma Idrissi", "initials": "SI",
+      "status": "À l’arrêt", "eta": "13:55", "speedKmh": 0, "fuelPct": 48, "temperatureC": 19, "heading": 90,
+      "route": { "departure": { "id": "derb_omar", "label": "Derb Omar", "lat": 33.5880, "lon": -7.6120 }, "stops": [{ "id": "maarif", "label": "Maârif", "lat": 33.5900, "lon": -7.6250 }], "arrival": { "id": "casa_port", "label": "Port de Casablanca", "lat": 33.6047, "lon": -7.6239 } },
+      "position": { "lat": 33.5950, "lon": -7.6190 }, "progress": 0.38, "updatedAt": "2026-12-17T10:42:00Z", "source": "simulateur", "simulated": true
+    },
+    {
+      "id": "SF-442", "deviceId": "SIM-004", "name": "Atlas 442", "driver": "Mehdi Tazi", "initials": "MT",
+      "status": "En route", "eta": "18:05", "speedKmh": 35, "fuelPct": 83, "temperatureC": 20, "heading": 65,
+      "route": { "departure": { "id": "maarif", "label": "Maârif", "lat": 33.5900, "lon": -7.6250 }, "stops": [{ "id": "casa_port", "label": "Port de Casablanca", "lat": 33.6047, "lon": -7.6239 }], "arrival": { "id": "ain_sebaa", "label": "Aïn Sebaâ", "lat": 33.6040, "lon": -7.5400 } },
+      "position": { "lat": 33.5960, "lon": -7.6050 }, "progress": 0.42, "updatedAt": "2026-12-17T10:42:00Z", "source": "simulateur", "simulated": true
+    },
+    {
+      "id": "SF-526", "deviceId": "SIM-005", "name": "Atlas 526", "driver": "Imane El Fassi", "initials": "IF",
+      "status": "En route", "eta": "14:50", "speedKmh": 44, "fuelPct": 58, "temperatureC": 21, "heading": 315,
+      "route": { "departure": { "id": "casa_port", "label": "Port de Casablanca", "lat": 33.6047, "lon": -7.6239 }, "stops": [{ "id": "derb_omar", "label": "Derb Omar", "lat": 33.5880, "lon": -7.6120 }], "arrival": { "id": "ain_sebaa", "label": "Aïn Sebaâ", "lat": 33.6040, "lon": -7.5400 } },
+      "position": { "lat": 33.5940, "lon": -7.6050 }, "progress": 0.47, "updatedAt": "2026-12-17T10:42:00Z", "source": "simulateur", "simulated": true
+    },
+    {
+      "id": "SF-638", "deviceId": "SIM-006", "name": "Atlas 638", "driver": "Anas El Idrissi", "initials": "AE",
+      "status": "En route", "eta": "15:35", "speedKmh": 28, "fuelPct": 46, "temperatureC": 22, "heading": 150,
+      "route": { "departure": { "id": "emsi_roudani", "label": "EMSI Roudani", "lat": 33.5777, "lon": -7.6372 }, "stops": [{ "id": "maarif", "label": "Maârif", "lat": 33.5900, "lon": -7.6250 }], "arrival": { "id": "casa_port", "label": "Port de Casablanca", "lat": 33.6047, "lon": -7.6239 } },
+      "position": { "lat": 33.5850, "lon": -7.6300 }, "progress": 0.53, "updatedAt": "2026-12-17T10:42:00Z", "source": "simulateur", "simulated": true
+    },
+    {
+      "id": "SF-704", "deviceId": "SIM-007", "name": "Atlas 704", "driver": "Sara Amrani", "initials": "SA",
+      "status": "À risque", "eta": "17:20", "speedKmh": 57, "fuelPct": 39, "temperatureC": 26, "heading": 270,
+      "route": { "departure": { "id": "ain_sebaa", "label": "Aïn Sebaâ", "lat": 33.6040, "lon": -7.5400 }, "stops": [{ "id": "casa_port", "label": "Port de Casablanca", "lat": 33.6047, "lon": -7.6239 }], "arrival": { "id": "derb_omar", "label": "Derb Omar", "lat": 33.5880, "lon": -7.6120 } },
+      "position": { "lat": 33.6020, "lon": -7.5850 }, "progress": 0.59, "updatedAt": "2026-12-17T10:42:00Z", "source": "simulateur", "simulated": true
+    },
+    {
+      "id": "SF-815", "deviceId": "SIM-008", "name": "Atlas 815", "driver": "Hicham Alaoui", "initials": "HA",
+      "status": "En route", "eta": "16:05", "speedKmh": 36, "fuelPct": 67, "temperatureC": 19, "heading": 205,
+      "route": { "departure": { "id": "casa_port", "label": "Port de Casablanca", "lat": 33.6047, "lon": -7.6239 }, "stops": [{ "id": "maarif", "label": "Maârif", "lat": 33.5900, "lon": -7.6250 }], "arrival": { "id": "emsi_roudani", "label": "EMSI Roudani", "lat": 33.5777, "lon": -7.6372 } },
+      "position": { "lat": 33.5900, "lon": -7.6260 }, "progress": 0.63, "updatedAt": "2026-12-17T10:42:00Z", "source": "simulateur", "simulated": true
+    },
+    {
+      "id": "SF-927", "deviceId": "SIM-009", "name": "Atlas 927", "driver": "Khadija Naciri", "initials": "KN",
+      "status": "À l’arrêt", "eta": "16:25", "speedKmh": 0, "fuelPct": 52, "temperatureC": 18, "heading": 10,
+      "route": { "departure": { "id": "maarif", "label": "Maârif", "lat": 33.5900, "lon": -7.6250 }, "stops": [{ "id": "derb_omar", "label": "Derb Omar", "lat": 33.5880, "lon": -7.6120 }], "arrival": { "id": "casa_port", "label": "Port de Casablanca", "lat": 33.6047, "lon": -7.6239 } },
+      "position": { "lat": 33.5900, "lon": -7.6250 }, "progress": 0.68, "updatedAt": "2026-12-17T10:42:00Z", "source": "simulateur", "simulated": true
+    },
+    {
+      "id": "SF-103", "deviceId": "SIM-010", "name": "Atlas 103", "driver": "Rachid Benali", "initials": "RB",
+      "status": "En route", "eta": "17:45", "speedKmh": 31, "fuelPct": 74, "temperatureC": 20, "heading": 80,
+      "route": { "departure": { "id": "emsi_roudani", "label": "EMSI Roudani", "lat": 33.5777, "lon": -7.6372 }, "stops": [{ "id": "maarif", "label": "Maârif", "lat": 33.5900, "lon": -7.6250 }], "arrival": { "id": "ain_sebaa", "label": "Aïn Sebaâ", "lat": 33.6040, "lon": -7.5400 } },
+      "position": { "lat": 33.5890, "lon": -7.6200 }, "progress": 0.74, "updatedAt": "2026-12-17T10:42:00Z", "source": "simulateur", "simulated": true
+    },
+    {
+      "id": "SF-248", "deviceId": "SIM-011", "name": "Atlas 248", "driver": "Meryem Tahiri", "initials": "MR",
+      "status": "En route", "eta": "18:20", "speedKmh": 40, "fuelPct": 61, "temperatureC": 21, "heading": 45,
+      "route": { "departure": { "id": "derb_omar", "label": "Derb Omar", "lat": 33.5880, "lon": -7.6120 }, "stops": [{ "id": "casa_port", "label": "Port de Casablanca", "lat": 33.6047, "lon": -7.6239 }], "arrival": { "id": "ain_sebaa", "label": "Aïn Sebaâ", "lat": 33.6040, "lon": -7.5400 } },
+      "position": { "lat": 33.5960, "lon": -7.6050 }, "progress": 0.81, "updatedAt": "2026-12-17T10:42:00Z", "source": "simulateur", "simulated": true
+    }
+  ]
+}

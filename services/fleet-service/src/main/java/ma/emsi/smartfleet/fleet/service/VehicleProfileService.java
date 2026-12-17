@@ -10,6 +10,7 @@ import ma.emsi.smartfleet.fleet.web.dto.VehicleProfileResponse;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 /** Gestion des profils camion (poids, gabarit, consommation). */
@@ -43,7 +44,7 @@ public class VehicleProfileService {
         }
         VehicleProfile p = new VehicleProfile(companyId, req.name(), req.maxWeightKg(),
                 req.heightCm(), req.widthCm(), req.lengthCm(), req.payloadKg(),
-                req.consumptionLPer100Km());
+                BigDecimal.valueOf(req.consumptionLPer100Km()));
         return VehicleProfileResponse.from(profiles.save(p));
     }
 
@@ -57,7 +58,7 @@ public class VehicleProfileService {
         p.setWidthCm(req.widthCm());
         p.setLengthCm(req.lengthCm());
         p.setPayloadKg(req.payloadKg());
-        p.setConsumptionLPer100Km(req.consumptionLPer100Km());
+        p.setConsumptionLPer100Km(BigDecimal.valueOf(req.consumptionLPer100Km()));
         return VehicleProfileResponse.from(p);
     }
 

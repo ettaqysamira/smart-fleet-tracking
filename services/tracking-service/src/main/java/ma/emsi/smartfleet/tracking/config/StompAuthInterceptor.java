@@ -43,10 +43,18 @@ public class StompAuthInterceptor implements ChannelInterceptor {
     }
 
     private boolean isAuthorized(String destination, String companyId) {
-        if (destination == null || !destination.startsWith("/topic/positions/")) {
+        if (destination == null) {
             return false;
         }
-        String tail = destination.substring("/topic/positions/".length());
+        String prefix = null;
+        if (destination.startsWith("/topic/positions/")) {
+            prefix = "/topic/positions/";
+        } else if (destination.startsWith("/topic/alerts/")) {
+            prefix = "/topic/alerts/";
+        } else {
+            return false;
+        }
+        String tail = destination.substring(prefix.length());
         String subCompany = tail.split("/")[0];
         return companyId.equals(subCompany);
     }

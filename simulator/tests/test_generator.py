@@ -1,6 +1,7 @@
 """Tests du générateur : étiquetage « simulé », 100 véhicules, profil horaire."""
 
 from datetime import datetime, timezone
+from pathlib import Path
 
 from simulator.config import SimConfig
 from simulator.generator import Simulator
@@ -55,3 +56,11 @@ def test_positions_dans_la_bbox_casablanca():
     for pos in out:
         assert 33.4 < pos["lat"] < 33.8
         assert -7.9 < pos["lon"] < -7.3
+
+
+def test_manifeste_json_contient_les_routes_et_les_arrets():
+    fleet_file = Path(__file__).parents[2] / "data" / "config" / "fleet-demo.json"
+    planner = RoutePlanner(fleet_file=str(fleet_file))
+
+    assert len(planner.fleet_routes) == 12
+    assert planner.fleet_routes[0] == ["derb_omar", "maarif", "emsi_roudani"]

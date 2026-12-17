@@ -1,0 +1,120 @@
+@startuml
+title Diagramme de cas d'utilisation — Smart Fleet (corrigé UML)
+
+left to right direction
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+skinparam linetype ortho
+skinparam defaultFontName Arial
+skinparam usecase {
+  BackgroundColor #F8FAFC
+  BorderColor #334155
+  ArrowColor #475569
+  FontColor #0F172A
+}
+skinparam rectangle {
+  BorderColor #1E293B
+  FontColor #0F172A
+}
+
+actor "Administrateur" as Admin
+actor "Gestionnaire de flotte" as Manager
+actor "Conducteur" as Driver
+
+rectangle "Système Smart Fleet" {
+  package "Authentification et sécurité" {
+    usecase "S'authentifier" as UC_AUTH
+    usecase "Se déconnecter" as UC_LOGOUT
+    usecase "Gérer les utilisateurs\net les rôles" as UC_USERS
+    usecase "Configurer les seuils\nd'alerte" as UC_THRESHOLDS
+  }
+
+  package "Flotte et missions" {
+    usecase "Gérer les véhicules\net les profils" as UC_VEHICLES
+    usecase "Gérer les conducteurs\net les permis" as UC_DRIVERS
+    usecase "Affecter un conducteur\nà un véhicule" as UC_ASSIGN
+    usecase "Associer un dispositif GPS\nà un véhicule" as UC_DEVICE
+    usecase "Créer et affecter\nune mission" as UC_CREATE_MISSION
+    usecase "Consulter / mettre à jour\nle statut d'une mission" as UC_MISSION_STATUS
+  }
+
+  package "Suivi et trajectoires" {
+    usecase "Visualiser la flotte\nen temps réel" as UC_LIVE
+    usecase "Consulter et rejouer\nune trajectoire" as UC_HISTORY
+  }
+
+  package "Alertes, consommation et rapports" {
+    usecase "Consulter et traiter\nles alertes" as UC_ALERTS
+    usecase "Consulter les statistiques\nde consommation" as UC_CONSUMPTION
+    usecase "Exporter un rapport\n(PDF / CSV)" as UC_REPORT
+  }
+}
+
+' Les rôles humains doivent ouvrir une session avant toute opération métier.
+Admin --> UC_AUTH
+Admin --> UC_LOGOUT
+Admin --> UC_USERS
+Admin --> UC_THRESHOLDS
+Admin --> UC_VEHICLES
+Admin --> UC_DRIVERS
+Admin --> UC_DEVICE
+Admin --> UC_LIVE
+Admin --> UC_HISTORY
+Admin --> UC_ALERTS
+Admin --> UC_CONSUMPTION
+Admin --> UC_REPORT
+
+Manager --> UC_AUTH
+Manager --> UC_LOGOUT
+Manager --> UC_VEHICLES
+Manager --> UC_DRIVERS
+Manager --> UC_ASSIGN
+Manager --> UC_DEVICE
+Manager --> UC_CREATE_MISSION
+Manager --> UC_LIVE
+Manager --> UC_HISTORY
+Manager --> UC_ALERTS
+Manager --> UC_CONSUMPTION
+Manager --> UC_REPORT
+
+Driver --> UC_AUTH
+Driver --> UC_LOGOUT
+Driver --> UC_MISSION_STATUS
+
+' Inclusion UML : chaque cas métier protégé réutilise l'authentification.
+UC_USERS .> UC_AUTH : <<include>>
+UC_THRESHOLDS .> UC_AUTH : <<include>>
+UC_VEHICLES .> UC_AUTH : <<include>>
+UC_DRIVERS .> UC_AUTH : <<include>>
+UC_ASSIGN .> UC_AUTH : <<include>>
+UC_DEVICE .> UC_AUTH : <<include>>
+UC_CREATE_MISSION .> UC_AUTH : <<include>>
+UC_MISSION_STATUS .> UC_AUTH : <<include>>
+UC_LIVE .> UC_AUTH : <<include>>
+UC_HISTORY .> UC_AUTH : <<include>>
+UC_ALERTS .> UC_AUTH : <<include>>
+UC_CONSUMPTION .> UC_AUTH : <<include>>
+UC_REPORT .> UC_AUTH : <<include>>
+
+note right of UC_AUTH
+  Précondition de tout cas métier :
+  session JWT valide et rôle autorisé.
+end note
+
+note right of UC_LIVE
+  La position est reçue techniquement
+  par l'API Tracking puis publiée à la
+  carte via WebSocket.
+  Le GPS/Traccar n'est pas un acteur
+  de ce diagramme.
+end note
+
+note bottom of UC_DEVICE
+  Le boîtier GPS est une source technique
+  configurée sur un véhicule. Son échange
+  de données est décrit dans le diagramme
+  de séquence de tracking.
+end note
+
+@enduml

@@ -1,4 +1,3 @@
-# syntax=docker/dockerfile:1
 # Multi-stage build : image Java 21 (JRE) sans Maven à l'exécution
 
 FROM maven:3.9.9-eclipse-temurin-21 AS build

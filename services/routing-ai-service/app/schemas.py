@@ -96,6 +96,7 @@ class RouteCandidate(BaseModel):
     route_id: str = Field(..., description="Identifiant de la route (A / B / ...).")
     name: str
     geometry_polyline: str | None = Field(None, description="Polyline encodée (Valhalla) si disponible.")
+    geometry_geojson: dict | None = Field(None, description="LineString GeoJSON du trajet routier.")
     distance_km: float = Field(..., ge=0)
     duration_min: float = Field(..., ge=0)
     fuel_cost_mad: float = Field(..., ge=0)
@@ -134,11 +135,36 @@ class RouteCompareRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     origin: PointLatLon
+    stops: list[PointLatLon] = Field(default_factory=list, max_length=20)
     destination: PointLatLon
     truck: TruckProfile = Field(default_factory=TruckProfile)
     weights: WeightsConfig | None = Field(default_factory=WeightsConfig)
     fuel_price_mad_per_l: float | None = Field(None, ge=0)
     departure_hour: int | None = Field(None, ge=0, le=23)
+
+
+class RoutePlanRequest(BaseModel):
+    """Demande stricte d'un trajet routier unique, avec ordre des étapes."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    origin: PointLatLon
+    stops: list[PointLatLon] = Field(default_factory=list, max_length=20)
+    destination: PointLatLon
+    truck: TruckProfile = Field(default_factory=TruckProfile)
+
+
+class RoutePlanResponse(BaseModel):
+    """Géométrie routière réelle et métriques de la mission."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    geometry_geojson: dict
+    geometry_polyline: str | None = None
+    distance_km: float = Field(..., ge=0)
+    duration_min: float = Field(..., ge=0)
+    source: str
+    meta: Meta
 
 
 class RouteCompareResponse(BaseModel):

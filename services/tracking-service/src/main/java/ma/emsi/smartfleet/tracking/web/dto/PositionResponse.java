@@ -9,6 +9,7 @@ public record PositionResponse(
         Long id,
         String deviceId,
         Long companyId,
+        Long tripId,
         Instant recordedAt,
         PositionStatus status,
         String quarantineReason) {

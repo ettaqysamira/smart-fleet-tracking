@@ -22,7 +22,7 @@ public class AssignmentController {
     }
 
     @GetMapping
-    public ResponseEntity<List<AssignmentResponse>> list(@RequestParam Long driverId) {
+    public ResponseEntity<List<AssignmentResponse>> list(@RequestParam("driverId") Long driverId) {
         return ResponseEntity.ok(service.list(driverId));
     }
 
@@ -32,7 +32,7 @@ public class AssignmentController {
     }
 
     @PostMapping("/{id}/end")
-    public ResponseEntity<AssignmentResponse> end(@PathVariable Long id) {
+    public ResponseEntity<AssignmentResponse> end(@PathVariable("id") Long id) {
         return ResponseEntity.ok(service.end(id));
     }
 }

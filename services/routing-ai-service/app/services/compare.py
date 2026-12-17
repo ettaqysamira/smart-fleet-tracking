@@ -18,8 +18,24 @@ from .geo import GeoRepository
 from .scoring import score_routes
 
 
+class RoutingUnavailableError(RuntimeError):
+    """Le moteur routier n'a pas fourni de géométrie calculée."""
+
+
 def _default_adapter() -> RoutingAdapter:
     return ValhallaAdapter()
+
+
+def _route(adapter: RoutingAdapter, request: RouteCompareRequest):
+    """Appelle un adaptateur avec les arrêts quand la demande en comporte."""
+    if request.stops:
+        return adapter.route(
+            request.origin,
+            request.destination,
+            request.truck,
+            request.stops,
+        )
+    return adapter.route(request.origin, request.destination, request.truck)
 
 
 def compare_routes(
@@ -42,20 +58,29 @@ def compare_routes(
     adapter_used: RoutingAdapter = adapter or _default_adapter()
     if adapter is None:
         try:
-            raw_routes = adapter_used.route(request.origin, request.destination, request.truck)
-        except Exception:
+            raw_routes = _route(adapter_used, request)
+        except Exception as exc:
+            if request.stops:
+                raise RoutingUnavailableError(
+                    f"Routage indisponible pour les étapes demandées : {exc}"
+                ) from exc
             raw_routes = None
             adapter_used = FallbackAdapter()
-            raw_routes = adapter_used.route(request.origin, request.destination, request.truck)
+            raw_routes = _route(adapter_used, request)
     else:
-        raw_routes = adapter_used.route(request.origin, request.destination, request.truck)
+        raw_routes = _route(adapter_used, request)
+
+    if not raw_routes and request.stops:
+        raise RoutingUnavailableError(
+            "Routage indisponible : aucune géométrie routière n'a été renvoyée"
+        )
 
     if not raw_routes:
         adapter_used = FallbackAdapter()
-        raw_routes = adapter_used.route(request.origin, request.destination, request.truck)
+        raw_routes = _route(adapter_used, request)
 
     # Au moins deux routes comparées : si l'adaptateur n'en fournit qu'une, compléter.
-    if len(raw_routes) == 1:
+    if len(raw_routes) == 1 and not request.stops:
         extra = FallbackAdapter().route(request.origin, request.destination, request.truck)
         raw_routes = raw_routes + [r for r in extra if r.route_id not in {x.route_id for x in raw_routes}][:1]
 

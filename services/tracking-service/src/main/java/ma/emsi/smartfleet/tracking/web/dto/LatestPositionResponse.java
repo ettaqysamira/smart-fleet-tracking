@@ -11,5 +11,6 @@ public record LatestPositionResponse(
         Double heading,
         Instant recordedAt,
         boolean simulated,
-        String source) {
+        String source,
+        Long tripId) {
 }

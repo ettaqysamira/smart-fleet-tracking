@@ -26,7 +26,7 @@ public class DriverController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<DriverResponse> get(@PathVariable Long id) {
+    public ResponseEntity<DriverResponse> get(@PathVariable("id") Long id) {
         return ResponseEntity.ok(service.get(id));
     }
 
@@ -36,18 +36,18 @@ public class DriverController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<DriverResponse> update(@PathVariable Long id,
+    public ResponseEntity<DriverResponse> update(@PathVariable("id") Long id,
                                                  @RequestBody @Validated DriverRequest req) {
         return ResponseEntity.ok(service.update(id, req));
     }
 
     @GetMapping("/{id}/licenses")
-    public ResponseEntity<List<LicenseResponse>> licenses(@PathVariable Long id) {
+    public ResponseEntity<List<LicenseResponse>> licenses(@PathVariable("id") Long id) {
         return ResponseEntity.ok(service.licenses(id));
     }
 
     @PostMapping("/{id}/licenses")
-    public ResponseEntity<LicenseResponse> addLicense(@PathVariable Long id,
+    public ResponseEntity<LicenseResponse> addLicense(@PathVariable("id") Long id,
                                                       @RequestBody @Validated LicenseRequest req) {
         return ResponseEntity.status(HttpStatus.CREATED).body(service.addLicense(id, req));
     }

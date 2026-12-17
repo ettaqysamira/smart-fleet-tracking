@@ -41,10 +41,15 @@ public class ZoneController {
         String polygonWkt = null;
         if (req.polygonLats() != null && req.polygonLons() != null
                 && req.polygonLats().size() == req.polygonLons().size() && !req.polygonLats().isEmpty()) {
-            StringBuilder wkt = new StringBuilder("POLYLATLON((");
+            StringBuilder wkt = new StringBuilder("POLYGON((");
             for (int i = 0; i < req.polygonLats().size(); i++) {
                 if (i > 0) wkt.append(',');
                 wkt.append(req.polygonLons().get(i)).append(' ').append(req.polygonLats().get(i));
+            }
+            int lastIdx = req.polygonLats().size() - 1;
+            if (!req.polygonLats().get(0).equals(req.polygonLats().get(lastIdx))
+                    || !req.polygonLons().get(0).equals(req.polygonLons().get(lastIdx))) {
+                wkt.append(',').append(req.polygonLons().get(0)).append(' ').append(req.polygonLats().get(0));
             }
             wkt.append("))");
             polygonWkt = wkt.toString();
@@ -55,7 +60,7 @@ public class ZoneController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable Long id) {
+    public ResponseEntity<Void> delete(@PathVariable("id") Long id) {
         requireAdminOrDispatcher();
         Long companyId = CompanyContext.require();
         zones.findById(id).filter(z -> z.getCompanyId().equals(companyId))

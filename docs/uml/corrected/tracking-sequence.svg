@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="1350" viewBox="0 0 2400 1350">
+  <defs>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M 32 0 L 0 0 0 32" fill="none" stroke="#eef2f7" stroke-width="2"/></pattern>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#334155"/></marker>
+    <style>
+      .title { font: 700 34px Arial, sans-serif; fill: #0f172a; }
+      .participant { font: 700 18px Arial, sans-serif; fill: #0f172a; }
+      .msg { font: 17px Arial, sans-serif; fill: #0f172a; }
+      .section { font: 700 19px Arial, sans-serif; fill: #166534; }
+      .note { font: 17px Arial, sans-serif; fill: #475569; }
+      .line { stroke: #94a3b8; stroke-width: 2; stroke-dasharray: 8 7; }
+      .arrow { stroke: #334155; stroke-width: 2.5; fill: none; marker-end: url(#arrow); }
+      .return { stroke: #64748b; stroke-width: 2; stroke-dasharray: 8 6; fill: none; marker-end: url(#arrow); }
+    </style>
+  </defs>
+  <rect width="2400" height="1350" fill="#fff"/><rect width="2400" height="1350" fill="url(#grid)"/>
+  <text x="65" y="65" class="title">Diagramme de séquence — Tracking GPS temps réel</text>
+  <text x="65" y="105" class="note">Le GPS/Traccar est un participant technique, pas un acteur du diagramme de cas d'utilisation.</text>
+
+  <!-- participant headers -->
+  <g><rect x="70" y="160" width="220" height="70" rx="8" fill="#fef3c7" stroke="#d4a72c" stroke-width="3"/><text x="180" y="190" text-anchor="middle" class="participant"><tspan x="180">Boîtier GPS</tspan><tspan x="180" dy="24">/ Traccar</tspan></text></g>
+  <g><rect x="370" y="160" width="210" height="70" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="3"/><text x="475" y="202" text-anchor="middle" class="participant">API Gateway</text></g>
+  <g><rect x="660" y="160" width="250" height="70" rx="8" fill="#dcfce7" stroke="#65a30d" stroke-width="3"/><text x="785" y="190" text-anchor="middle" class="participant"><tspan x="785">Tracking</tspan><tspan x="785" dy="24">Service</tspan></text></g>
+  <g><rect x="1000" y="160" width="270" height="70" rx="8" fill="#f1f5f9" stroke="#475569" stroke-width="3"/><text x="1135" y="190" text-anchor="middle" class="participant"><tspan x="1135">PostgreSQL</tspan><tspan x="1135" dy="24">/ PostGIS</tspan></text></g>
+  <g><rect x="1360" y="160" width="250" height="70" rx="8" fill="#fee2e2" stroke="#dc2626" stroke-width="3"/><text x="1485" y="190" text-anchor="middle" class="participant"><tspan x="1485">Service</tspan><tspan x="1485" dy="24">d'alertes</tspan></text></g>
+  <g><rect x="1700" y="160" width="250" height="70" rx="8" fill="#f3e8ff" stroke="#9333ea" stroke-width="3"/><text x="1825" y="190" text-anchor="middle" class="participant"><tspan x="1825">Broker</tspan><tspan x="1825" dy="24">WebSocket</tspan></text></g>
+  <g><rect x="2040" y="160" width="250" height="70" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="3"/><text x="2165" y="190" text-anchor="middle" class="participant"><tspan x="2165">Application Web</tspan><tspan x="2165" dy="24">+ carte</tspan></text></g>
+
+  <path d="M180 230 L180 1210 M475 230 L475 1210 M785 230 L785 1210 M1135 230 L1135 1210 M1485 230 L1485 1210 M1825 230 L1825 1210 M2165 230 L2165 1210" class="line"/>
+
+  <text x="70" y="285" class="section">1. Ingestion et validation technique</text>
+  <path d="M180 335 L465 335" class="arrow"/><text x="325" y="315" text-anchor="middle" class="msg">POST /positions (JSON)</text>
+  <path d="M475 410 L775 410" class="arrow"/><text x="625" y="390" text-anchor="middle" class="msg">transmettre la position</text>
+  <path d="M785 485 L1130 485" class="arrow"/><text x="955" y="465" text-anchor="middle" class="msg">enregistrer Position(Point 4326)</text>
+  <path d="M785 560 L1480 560" class="arrow"/><text x="1130" y="540" text-anchor="middle" class="msg">évaluer les règles de seuil</text>
+  <path d="M1485 635 L790 635" class="return"/><text x="1135" y="615" text-anchor="middle" class="msg">alerte éventuelle</text>
+  <path d="M785 710 L1815 710" class="arrow"/><text x="1300" y="690" text-anchor="middle" class="msg">publier position.updated + état + alertes</text>
+
+  <rect x="100" y="770" width="2140" height="205" rx="10" fill="#fff7ed" stroke="#f59e0b" stroke-width="2"/>
+  <text x="130" y="810" class="section">2. Visualisation sécurisée</text>
+  <path d="M2165 850 L1815 850" class="arrow"/><text x="1990" y="830" text-anchor="middle" class="msg">WebSocket authentifié (JWT)</text>
+  <path d="M1825 925 L2155 925" class="arrow"/><text x="1990" y="905" text-anchor="middle" class="msg">positions mises à jour</text>
+  <text x="130" y="960" class="note">La carte déplace le véhicule, met à jour la trace, l'ETA et les alertes sans recharger la page.</text>
+
+  <rect x="100" y="1030" width="2140" height="160" rx="10" fill="#f0f9ff" stroke="#38bdf8" stroke-width="2"/>
+  <text x="130" y="1070" class="section">Règle de sécurité</text>
+  <text x="130" y="1115" class="note">L'accès au suivi WebSocket et aux données de flotte est autorisé uniquement après authentification et contrôle du rôle.</text>
+  <text x="130" y="1150" class="note">Le boîtier GPS / Traccar transmet des données ; il ne se connecte pas comme un acteur humain.</text>
+</svg>

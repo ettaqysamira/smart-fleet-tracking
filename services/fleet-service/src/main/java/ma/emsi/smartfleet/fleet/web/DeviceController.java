@@ -32,7 +32,7 @@ public class DeviceController {
     }
 
     @PostMapping("/{id}/attach")
-    public ResponseEntity<DeviceResponse> attach(@PathVariable Long id, @RequestParam Long vehicleId) {
+    public ResponseEntity<DeviceResponse> attach(@PathVariable("id") Long id, @RequestParam("vehicleId") Long vehicleId) {
         return ResponseEntity.ok(service.attach(id, vehicleId));
     }
 }

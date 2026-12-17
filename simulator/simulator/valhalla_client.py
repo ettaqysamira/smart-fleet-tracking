@@ -39,6 +39,7 @@ class ValhallaClient:
                 {"lat": end[0], "lon": end[1]},
             ],
             "costing": "truck",
+            "shape_format": "polyline6",
             "directions_options": {"units": "kilometers"},
         }).encode("utf-8")
         try:
@@ -51,14 +52,14 @@ class ValhallaClient:
             with urllib.request.urlopen(req, timeout=self.timeout) as resp:
                 data = json.loads(resp.read().decode("utf-8"))
             shape = data["trip"]["legs"][0]["shape"]
-            return decode(shape)
+            return decode(shape, precision=6)
         except Exception as exc:
             try:
                 points = self._osrm_route(start, end)
                 print(f"[SIMULÉ] Valhalla indisponible ({exc}), route OSRM/OSM utilisée")
                 return points
             except Exception as osrm_exc:
-                # Dernier secours explicite : la carte ne doit pas bloquer si les
-                # moteurs de routage ne sont pas accessibles dans Docker.
-                print(f"[SIMULÉ] Valhalla et OSRM indisponibles ({osrm_exc}), tracé en ligne droite")
-                return [start, end]
+                raise RuntimeError(
+                    "Aucun service de routage disponible : "
+                    f"Valhalla a échoué ({exc}) et OSRM a échoué ({osrm_exc})"
+                ) from osrm_exc

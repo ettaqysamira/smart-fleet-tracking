@@ -1,0 +1,138 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2600" height="1800" viewBox="0 0 2600 1800">
+  <defs>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#eef2f7" stroke-width="2"/>
+    </pattern>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#334155"/>
+    </marker>
+    <style>
+      .title { font: 700 34px Arial, sans-serif; fill: #0f172a; }
+      .package-title { font: 700 22px Arial, sans-serif; fill: #166534; }
+      .class-name { font: 700 22px Arial, sans-serif; fill: #0f172a; }
+      .stereo { font: italic 15px Arial, sans-serif; fill: #64748b; }
+      .attr { font: 17px Consolas, monospace; fill: #0f172a; }
+      .rel { font: 16px Arial, sans-serif; fill: #475569; }
+      .mult { font: 700 16px Arial, sans-serif; fill: #0f172a; }
+      .note { font: 16px Arial, sans-serif; fill: #475569; }
+      .relation { stroke: #334155; stroke-width: 2.5; fill: none; marker-end: url(#arrow); }
+      .relation-no-arrow { stroke: #334155; stroke-width: 2.5; fill: none; }
+    </style>
+  </defs>
+  <rect width="2600" height="1800" fill="#fff"/>
+  <rect width="2600" height="1800" fill="url(#grid)"/>
+  <text x="60" y="65" class="title">Diagramme de classes UML — Smart Fleet</text>
+
+  <!-- Package backgrounds -->
+  <rect x="45" y="120" width="1740" height="520" rx="5" fill="#eff6ff" fill-opacity=".45" stroke="#93c5fd" stroke-width="3" stroke-dasharray="12 8"/>
+  <text x="70" y="155" class="package-title">Identité, sécurité et règles</text>
+  <rect x="45" y="680" width="2510" height="475" rx="5" fill="#f0fdf4" fill-opacity=".42" stroke="#86efac" stroke-width="3" stroke-dasharray="12 8"/>
+  <text x="70" y="715" class="package-title">Flotte et tracking</text>
+  <rect x="45" y="1195" width="2510" height="545" rx="5" fill="#fff7ed" fill-opacity=".42" stroke="#fdba74" stroke-width="3" stroke-dasharray="12 8"/>
+  <text x="70" y="1230" class="package-title">Opérations, alertes et métriques</text>
+
+  <!-- Identity classes -->
+  <g>
+    <rect x="85" y="205" width="390" height="260" fill="#fff" stroke="#2563eb" stroke-width="3"/>
+    <rect x="85" y="205" width="390" height="70" fill="#dbeafe" stroke="#2563eb" stroke-width="3"/>
+    <text x="280" y="230" text-anchor="middle" class="stereo">&lt;&lt;entity&gt;&gt;</text><text x="280" y="258" text-anchor="middle" class="class-name">Entreprise</text>
+    <text x="105" y="310" class="attr">+ id : UUID {PK}</text><text x="105" y="340" class="attr">+ nom : String</text><text x="105" y="370" class="attr">+ adresse : String</text><text x="105" y="400" class="attr">+ actif : Boolean</text>
+  </g>
+  <g>
+    <rect x="550" y="185" width="490" height="325" fill="#fff" stroke="#2563eb" stroke-width="3"/>
+    <rect x="550" y="185" width="490" height="70" fill="#dbeafe" stroke="#2563eb" stroke-width="3"/>
+    <text x="795" y="210" text-anchor="middle" class="stereo">&lt;&lt;entity · authentifié&gt;&gt;</text><text x="795" y="238" text-anchor="middle" class="class-name">Utilisateur</text>
+    <text x="570" y="290" class="attr">+ id : UUID {PK}</text><text x="570" y="320" class="attr">+ nom, prenom : String</text><text x="570" y="350" class="attr">+ email : String {unique}</text><text x="570" y="380" class="attr">+ motDePasseHash : String</text><text x="570" y="410" class="attr">+ actif : Boolean</text><text x="570" y="440" class="attr">+ dernierLogin : Instant [0..1]</text>
+  </g>
+  <g>
+    <rect x="1135" y="230" width="310" height="210" fill="#fff" stroke="#2563eb" stroke-width="3"/>
+    <rect x="1135" y="230" width="310" height="70" fill="#dbeafe" stroke="#2563eb" stroke-width="3"/>
+    <text x="1290" y="255" text-anchor="middle" class="stereo">&lt;&lt;enumeration&gt;&gt;</text><text x="1290" y="283" text-anchor="middle" class="class-name">Role</text>
+    <text x="1160" y="340" class="attr">ADMINISTRATEUR</text><text x="1160" y="370" class="attr">GESTIONNAIRE</text><text x="1160" y="400" class="attr">CONDUCTEUR</text>
+  </g>
+  <g>
+    <rect x="1510" y="205" width="390" height="260" fill="#fff" stroke="#9333ea" stroke-width="3"/>
+    <rect x="1510" y="205" width="390" height="70" fill="#f3e8ff" stroke="#9333ea" stroke-width="3"/>
+    <text x="1705" y="230" text-anchor="middle" class="stereo">&lt;&lt;entity&gt;&gt;</text><text x="1705" y="258" text-anchor="middle" class="class-name">RegleSeuil</text>
+    <text x="1530" y="310" class="attr">+ id : UUID {PK}</text><text x="1530" y="340" class="attr">+ vitesseMaxKmh : Decimal</text><text x="1530" y="370" class="attr">+ arretProlongeMin : Integer</text><text x="1530" y="400" class="attr">+ variationConsoPct : Decimal</text>
+  </g>
+
+  <!-- Fleet and tracking classes -->
+  <g>
+    <rect x="85" y="785" width="390" height="275" fill="#fff" stroke="#65a30d" stroke-width="3"/>
+    <rect x="85" y="785" width="390" height="70" fill="#dcfce7" stroke="#65a30d" stroke-width="3"/>
+    <text x="280" y="810" text-anchor="middle" class="stereo">&lt;&lt;entity&gt;&gt;</text><text x="280" y="838" text-anchor="middle" class="class-name">ProfilCamion</text>
+    <text x="105" y="890" class="attr">+ id : UUID {PK}</text><text x="105" y="920" class="attr">+ poidsMaxKg : Decimal</text><text x="105" y="950" class="attr">+ chargeUtileKg : Decimal</text><text x="105" y="980" class="attr">+ hauteur / largeur : Decimal</text><text x="105" y="1010" class="attr">+ longueurM : Decimal</text>
+  </g>
+  <g>
+    <rect x="555" y="740" width="510" height="360" fill="#fff" stroke="#65a30d" stroke-width="3"/>
+    <rect x="555" y="740" width="510" height="70" fill="#dcfce7" stroke="#65a30d" stroke-width="3"/>
+    <text x="810" y="765" text-anchor="middle" class="stereo">&lt;&lt;entity&gt;&gt;</text><text x="810" y="793" text-anchor="middle" class="class-name">Vehicule</text>
+    <text x="575" y="845" class="attr">+ id : UUID {PK}</text><text x="575" y="875" class="attr">+ immatriculation : String {unique}</text><text x="575" y="905" class="attr">+ marque, modele : String</text><text x="575" y="935" class="attr">+ type : TypeVehicule</text><text x="575" y="965" class="attr">+ statut : StatutVehicule</text><text x="575" y="995" class="attr">+ capaciteReservoirLitres : Decimal</text><text x="575" y="1025" class="attr">+ dateExpImmat / Assur : Date</text>
+  </g>
+  <g>
+    <rect x="1175" y="760" width="470" height="315" fill="#fff" stroke="#65a30d" stroke-width="3"/>
+    <rect x="1175" y="760" width="470" height="70" fill="#dcfce7" stroke="#65a30d" stroke-width="3"/>
+    <text x="1410" y="785" text-anchor="middle" class="stereo">&lt;&lt;entity · authentifié&gt;&gt;</text><text x="1410" y="813" text-anchor="middle" class="class-name">Conducteur</text>
+    <text x="1195" y="865" class="attr">+ id : UUID {PK}</text><text x="1195" y="895" class="attr">+ nom, prenom, telephone : String</text><text x="1195" y="925" class="attr">+ numeroPermis : String {unique}</text><text x="1195" y="955" class="attr">+ categoriePermis : String</text><text x="1195" y="985" class="attr">+ dateExpirationPermis : Date</text><text x="1195" y="1015" class="attr">+ statut : StatutConducteur</text>
+  </g>
+  <g>
+    <rect x="1755" y="785" width="390" height="260" fill="#fff" stroke="#65a30d" stroke-width="3"/>
+    <rect x="1755" y="785" width="390" height="70" fill="#dcfce7" stroke="#65a30d" stroke-width="3"/>
+    <text x="1950" y="810" text-anchor="middle" class="stereo">&lt;&lt;entity&gt;&gt;</text><text x="1950" y="838" text-anchor="middle" class="class-name">Affectation</text>
+    <text x="1775" y="890" class="attr">+ id : UUID {PK}</text><text x="1775" y="920" class="attr">+ dateDebut : Instant</text><text x="1775" y="950" class="attr">+ dateFin : Instant [0..1]</text><text x="1775" y="980" class="attr">+ active : Boolean</text>
+  </g>
+  <g>
+    <rect x="2195" y="765" width="315" height="285" fill="#fff" stroke="#15803d" stroke-width="3"/>
+    <rect x="2195" y="765" width="315" height="70" fill="#dcfce7" stroke="#15803d" stroke-width="3"/>
+    <text x="2352" y="790" text-anchor="middle" class="stereo">&lt;&lt;entity&gt;&gt;</text><text x="2352" y="818" text-anchor="middle" class="class-name">DispositifGPS</text>
+    <text x="2215" y="870" class="attr">+ id : UUID {PK}</text><text x="2215" y="900" class="attr">+ deviceCode : String</text><text x="2215" y="930" class="attr">+ modeleBoitier : String</text><text x="2215" y="960" class="attr">+ actif : Boolean</text><text x="2215" y="990" class="attr">+ derniereCom : Instant</text>
+  </g>
+  <g>
+    <rect x="2195" y="1140" width="315" height="250" fill="#fff" stroke="#15803d" stroke-width="3"/>
+    <rect x="2195" y="1140" width="315" height="70" fill="#dcfce7" stroke="#15803d" stroke-width="3"/>
+    <text x="2352" y="1165" text-anchor="middle" class="stereo">&lt;&lt;entity · PostGIS&gt;&gt;</text><text x="2352" y="1193" text-anchor="middle" class="class-name">Position</text>
+    <text x="2215" y="1245" class="attr">+ id : Long {PK}</text><text x="2215" y="1275" class="attr">+ latitude / longitude : Double</text><text x="2215" y="1305" class="attr">+ geom : Point(4326)</text><text x="2215" y="1335" class="attr">+ vitesse / cap : Decimal</text><text x="2215" y="1365" class="attr">+ horodatage : Instant</text>
+  </g>
+
+  <!-- Operations and metrics classes -->
+  <g>
+    <rect x="90" y="1295" width="490" height="325" fill="#fff" stroke="#d4a72c" stroke-width="3"/>
+    <rect x="90" y="1295" width="490" height="70" fill="#fef3c7" stroke="#d4a72c" stroke-width="3"/>
+    <text x="335" y="1320" text-anchor="middle" class="stereo">&lt;&lt;entity&gt;&gt;</text><text x="335" y="1348" text-anchor="middle" class="class-name">Mission</text>
+    <text x="110" y="1400" class="attr">+ id : UUID {PK}</text><text x="110" y="1430" class="attr">+ reference : String {unique}</text><text x="110" y="1460" class="attr">+ pointDepart / Arrivee : String</text><text x="110" y="1490" class="attr">+ departLatLon / arriveeLatLon : Double</text><text x="110" y="1520" class="attr">+ chargeKg : Decimal</text><text x="110" y="1550" class="attr">+ statut : StatutMission</text>
+  </g>
+  <g>
+    <rect x="760" y="1280" width="480" height="320" fill="#fff" stroke="#dc2626" stroke-width="3"/>
+    <rect x="760" y="1280" width="480" height="70" fill="#fee2e2" stroke="#dc2626" stroke-width="3"/>
+    <text x="1000" y="1305" text-anchor="middle" class="stereo">&lt;&lt;entity · temps réel&gt;&gt;</text><text x="1000" y="1333" text-anchor="middle" class="class-name">Alerte</text>
+    <text x="780" y="1385" class="attr">+ id : UUID {PK}</text><text x="780" y="1415" class="attr">+ type : TypeAlerte</text><text x="780" y="1445" class="attr">+ gravite : GraviteAlerte</text><text x="780" y="1475" class="attr">+ statut : StatutAlerte</text><text x="780" y="1505" class="attr">+ message / valeur : String / Decimal</text><text x="780" y="1535" class="attr">+ horodatage : Instant</text>
+  </g>
+  <g>
+    <rect x="1430" y="1280" width="540" height="320" fill="#fff" stroke="#9333ea" stroke-width="3"/>
+    <rect x="1430" y="1280" width="540" height="70" fill="#f3e8ff" stroke="#9333ea" stroke-width="3"/>
+    <text x="1700" y="1305" text-anchor="middle" class="stereo">&lt;&lt;entity · métriques&gt;&gt;</text><text x="1700" y="1333" text-anchor="middle" class="class-name">Consommation</text>
+    <text x="1450" y="1385" class="attr">+ id : UUID {PK}</text><text x="1450" y="1415" class="attr">+ dateReleve : LocalDate</text><text x="1450" y="1445" class="attr">+ litresConsommes / distanceKm : Decimal</text><text x="1450" y="1475" class="attr">+ heuresConduite : Decimal</text><text x="1450" y="1505" class="attr">+ efficaciteLh / coutEstimeMad : Decimal</text><text x="1450" y="1535" class="attr">+ anomalie : Boolean</text>
+  </g>
+
+  <!-- Relationships -->
+  <path d="M475 335 L550 335" class="relation-no-arrow"/><text x="485" y="320" class="mult">1</text><text x="515" y="320" class="mult">0..*</text><text x="485" y="360" class="rel">possède</text>
+  <path d="M1040 315 L1135 315" class="relation-no-arrow"/><text x="1050" y="300" class="mult">0..*</text><text x="1100" y="300" class="mult">1</text><text x="1050" y="340" class="rel">attribue</text>
+  <path d="M795 510 L795 740" class="relation-no-arrow"/><text x="810" y="555" class="mult">0..1</text><text x="810" y="720" class="mult">1</text><text x="815" y="640" class="rel">profil métier</text>
+  <path d="M1040 390 L1510 335" class="relation-no-arrow"/><text x="1210" y="350" class="mult">0..*</text><text x="1470" y="330" class="mult">1</text><text x="1240" y="382" class="rel">configure</text>
+  <path d="M280 465 L280 785" class="relation-no-arrow"/><text x="295" y="520" class="mult">1</text><text x="295" y="770" class="mult">0..*</text><text x="300" y="650" class="rel">possède</text>
+  <path d="M475 900 L555 900" class="relation-no-arrow"/><text x="485" y="885" class="mult">1</text><text x="515" y="885" class="mult">1</text><text x="480" y="925" class="rel">utilise</text>
+  <path d="M1065 900 L1175 900" class="relation-no-arrow"/><text x="1075" y="885" class="mult">0..*</text><text x="1140" y="885" class="mult">1</text><text x="1075" y="925" class="rel">affecte</text>
+  <path d="M1645 900 L1755 900" class="relation-no-arrow"/><text x="1655" y="885" class="mult">1</text><text x="1720" y="885" class="mult">0..*</text><text x="1655" y="925" class="rel">historise</text>
+  <path d="M2145 900 L2195 900" class="relation-no-arrow"/><text x="2155" y="885" class="mult">1</text><text x="2170" y="925" class="rel">équipé de</text>
+  <path d="M2352 1050 L2352 1140" class="relation-no-arrow"/><text x="2370" y="1090" class="mult">1</text><text x="2370" y="1125" class="mult">0..*</text><text x="2380" y="1090" class="rel">produit</text>
+  <path d="M810 1100 C650 1200 530 1295 580 1430" class="relation-no-arrow"/><text x="620" y="1210" class="mult">1</text><text x="570" y="1280" class="mult">0..*</text><text x="575" y="1235" class="rel">concerne</text>
+  <path d="M1175 1010 C1000 1130 730 1230 580 1480" class="relation-no-arrow"/><text x="1050" y="1120" class="mult">0..1</text><text x="620" y="1400" class="mult">0..*</text><text x="850" y="1190" class="rel">exécute</text>
+  <path d="M1065 985 C1220 1080 1300 1190 1430 1430" class="relation-no-arrow"/><text x="1100" y="1030" class="mult">1</text><text x="1380" y="1360" class="mult">0..*</text><text x="1210" y="1130" class="rel">mesure</text>
+  <path d="M1065 1035 C1320 1140 1440 1240 1430 1450" class="relation-no-arrow"/><text x="1350" y="1220" class="mult">0..*</text><text x="1410" y="1400" class="rel">relevé par</text>
+  <path d="M810 1100 C850 1180 980 1220 1000 1280" class="relation-no-arrow"/><text x="830" y="1180" class="mult">1</text><text x="970" y="1260" class="mult">0..*</text><text x="850" y="1210" class="rel">déclenche</text>
+  <path d="M580 1450 L760 1450" class="relation-no-arrow"/><text x="600" y="1435" class="mult">0..1</text><text x="720" y="1435" class="mult">0..*</text><text x="625" y="1480" class="rel">contextualise</text>
+
+  <rect x="1990" y="1400" width="500" height="190" rx="8" fill="#fff7ed" stroke="#f59e0b" stroke-width="2"/>
+  <text x="2020" y="1435" class="note"><tspan x="2020">DispositifGPS est une classe technique.</tspan><tspan x="2020" dy="26">Le GPS/Traccar n'est pas un acteur</tspan><tspan x="2020" dy="26">du diagramme de cas d'utilisation.</tspan><tspan x="2020" dy="26">Position est historisée dans PostGIS.</tspan></text>
+</svg>

@@ -22,7 +22,7 @@ public class AlertController {
     }
 
     @GetMapping
-    public ResponseEntity<List<AlertResponse>> list(@RequestParam(required = false) Boolean acknowledged) {
+    public ResponseEntity<List<AlertResponse>> list(@RequestParam(value = "acknowledged", required = false) Boolean acknowledged) {
         Long companyId = CompanyContext.require();
         List<AlertResponse> responses = alertService.list(companyId, acknowledged).stream()
                 .map(this::toResponse)
@@ -31,7 +31,7 @@ public class AlertController {
     }
 
     @PostMapping("/{id}/acknowledge")
-    public ResponseEntity<AlertResponse> acknowledge(@PathVariable Long id) {
+    public ResponseEntity<AlertResponse> acknowledge(@PathVariable("id") Long id) {
         requireAdminOrDispatcher();
         Long companyId = CompanyContext.require();
         return ResponseEntity.ok(toResponse(alertService.acknowledge(companyId, id)));

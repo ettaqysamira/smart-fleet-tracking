@@ -65,6 +65,7 @@ def enrich_route(
         route_id=raw.route_id,
         name=raw.name,
         geometry_polyline=raw.polyline,
+        geometry_geojson=raw.geometry_geojson,
         distance_km=round(raw.distance_km, 3),
         duration_min=round(raw.duration_min, 1),
         fuel_cost_mad=cost,

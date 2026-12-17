@@ -49,6 +49,29 @@ class StompAuthInterceptorTest {
     }
 
     @Test
+    void subscribeAlertesMemeEntrepriseAutorise() {
+        StompHeaderAccessor accessor = StompHeaderAccessor.create(StompCommand.SUBSCRIBE);
+        accessor.setDestination("/topic/alerts/1");
+        accessor.setLeaveMutable(true);
+        Map<String, Object> session = MessageHeaderAccessor.getSessionAttributes(accessor.getMessageHeaders());
+        session.put("companyId", "1");
+
+        interceptor.preSend(accessor.getMessage(), null);
+    }
+
+    @Test
+    void subscribeAlertesAutreEntrepriseRefuse() {
+        StompHeaderAccessor accessor = StompHeaderAccessor.create(StompCommand.SUBSCRIBE);
+        accessor.setDestination("/topic/alerts/2");
+        accessor.setLeaveMutable(true);
+        Map<String, Object> session = MessageHeaderAccessor.getSessionAttributes(accessor.getMessageHeaders());
+        session.put("companyId", "1");
+
+        assertThatThrownBy(() -> interceptor.preSend(accessor.getMessage(), null))
+                .isInstanceOf(AccessDeniedException.class);
+    }
+
+    @Test
     void subscribeAutreEntrepriseRefuse() {
         StompHeaderAccessor accessor = StompHeaderAccessor.create(StompCommand.SUBSCRIBE);
         accessor.setDestination("/topic/positions/2");

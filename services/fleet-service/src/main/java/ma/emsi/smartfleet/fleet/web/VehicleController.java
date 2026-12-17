@@ -23,13 +23,14 @@ public class VehicleController {
     }
 
     @GetMapping
-    public ResponseEntity<List<VehicleResponse>> list(@RequestParam(required = false) VehicleStatus status,
-                                                      @RequestParam(required = false) String q) {
+    public ResponseEntity<List<VehicleResponse>> list(
+            @RequestParam(value = "status", required = false) VehicleStatus status,
+            @RequestParam(value = "q", required = false) String q) {
         return ResponseEntity.ok(service.list(status, q));
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<VehicleResponse> get(@PathVariable Long id) {
+    public ResponseEntity<VehicleResponse> get(@PathVariable("id") Long id) {
         return ResponseEntity.ok(service.get(id));
     }
 
@@ -39,19 +40,19 @@ public class VehicleController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<VehicleResponse> update(@PathVariable Long id,
+    public ResponseEntity<VehicleResponse> update(@PathVariable("id") Long id,
                                                   @RequestBody @Validated VehicleRequest req) {
         return ResponseEntity.ok(service.update(id, req));
     }
 
     @PatchMapping("/{id}/status")
-    public ResponseEntity<VehicleResponse> changeStatus(@PathVariable Long id,
-                                                        @RequestParam VehicleStatus status) {
+    public ResponseEntity<VehicleResponse> changeStatus(@PathVariable("id") Long id,
+                                                        @RequestParam("status") VehicleStatus status) {
         return ResponseEntity.ok(service.changeStatus(id, status));
     }
 
     @PostMapping("/{id}/archive")
-    public ResponseEntity<Void> archive(@PathVariable Long id) {
+    public ResponseEntity<Void> archive(@PathVariable("id") Long id) {
         service.archive(id);
         return ResponseEntity.noContent().build();
     }

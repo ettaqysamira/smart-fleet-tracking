@@ -3,11 +3,12 @@ package ma.emsi.smartfleet.tracking.domain;
 import jakarta.persistence.*;
 import java.time.Instant;
 
-/** Position GPS brute d'un dispositif (deviceId), rangée par entreprise pour l'isolation. */
+/** Position GPS horodatée, rattachée à un trajet lorsqu'elle est valide. */
 @Entity
 @Table(name = "positions", schema = "tracking",
         indexes = {@Index(columnList = "device_id, recorded_at"),
-                   @Index(columnList = "company_id, recorded_at")})
+                   @Index(columnList = "company_id, device_id, recorded_at"),
+                   @Index(columnList = "trip_id, recorded_at")})
 public class Position {
 
     @Id
@@ -19,6 +20,10 @@ public class Position {
 
     @Column(name = "company_id", nullable = false)
     private Long companyId;
+
+    /** FK logique vers le trajet segmenté auquel cette position appartient. */
+    @Column(name = "trip_id")
+    private Long tripId;
 
     @Column(nullable = false)
     private Double lat;
@@ -82,6 +87,10 @@ public class Position {
         return companyId;
     }
 
+    public Long getTripId() {
+        return tripId;
+    }
+
     public Double getLat() {
         return lat;
     }
@@ -128,5 +137,9 @@ public class Position {
 
     public void setQuarantineReason(String quarantineReason) {
         this.quarantineReason = quarantineReason;
+    }
+
+    public void setTripId(Long tripId) {
+        this.tripId = tripId;
     }
 }

@@ -1,0 +1,53 @@
+@startuml
+title Séquence de tracking temps réel — GPS / Traccar vers la carte
+
+autonumber
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam defaultFontName Arial
+
+participant "Boîtier GPS / Traccar" as Traccar
+participant "API Gateway" as Gateway
+participant "Tracking Service" as Tracking
+database "PostgreSQL / PostGIS" as DB
+participant "Service d'alertes" as Alerts
+participant "Broker WebSocket" as Broker
+actor "Gestionnaire authentifié" as Manager
+participant "Application Web" as Web
+
+== Ingestion technique ==
+Traccar -> Gateway : POST /api/v1/positions\nJSON {deviceId, lat, lon, speed, time}
+Gateway -> Tracking : transmettre la position
+Tracking -> Tracking : vérifier JWT/device, coordonnées,\ntimestamp et doublon
+
+alt position valide
+  Tracking -> DB : enregistrer Position\nPOINT(SRID 4326)
+  Tracking -> Alerts : évaluer les règles de seuil
+  Alerts --> Tracking : alertes éventuelles
+  Tracking -> Broker : publier position.updated\n+ état véhicule + alertes
+  Broker --> Web : événement temps réel
+else position invalide ou doublon
+  Tracking -> DB : journaliser le rejet
+  Tracking --> Gateway : 400 / 409
+end
+
+== Visualisation sécurisée ==
+Manager -> Web : ouvrir la carte
+Web -> Gateway : connexion WebSocket\navec JWT valide
+Gateway -> Web : session autorisée
+Web -> Broker : s'abonner au flux de l'entreprise
+Broker --> Web : positions mises à jour
+Web -> Web : déplacer le véhicule,\nmettre à jour la trace et l'ETA
+
+note over Traccar,Tracking
+  Traccar est un participant technique du flux,
+  pas un acteur du diagramme de cas d'utilisation.
+end note
+
+note over Manager,Web
+  Les utilisateurs consultent le suivi uniquement
+  après authentification et contrôle du rôle.
+end note
+
+@enduml

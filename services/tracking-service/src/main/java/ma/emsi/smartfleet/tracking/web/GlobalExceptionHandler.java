@@ -2,6 +2,8 @@ package ma.emsi.smartfleet.tracking.web;
 
 import ma.emsi.smartfleet.tracking.exception.InvalidPositionException;
 import ma.emsi.smartfleet.tracking.exception.NotFoundException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
@@ -15,6 +17,8 @@ import java.net.URI;
 /** Gestion uniforme des erreurs (RFC 7807 ProblemDetail). */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
     @ExceptionHandler(InvalidPositionException.class)
     public ResponseEntity<ProblemDetail> invalid(InvalidPositionException ex) {
@@ -44,6 +48,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ProblemDetail> internal(Exception ex) {
+        log.error("Erreur non gérée dans l'API Tracking", ex);
         return problem(HttpStatus.INTERNAL_SERVER_ERROR, URI.create("/api/v1/tracking"), "Erreur interne");
     }
 

@@ -19,10 +19,24 @@ RAW_DIR="$OUT_DIR/raw"
 EXTRACT_DIR="$OUT_DIR/extract"
 REGION_DIR="$OUT_DIR/region"
 TILES_DIR="$OUT_DIR/tiles"
+if command -v cygpath >/dev/null 2>&1; then
+  DATA_OUT_MOUNT="$(cygpath -am "$OUT_DIR")"
+else
+  DATA_OUT_MOUNT="$OUT_DIR"
+fi
 
 BBOX_CASABLANCA="${BBOX_CASABLANCA:--7.72 33.48 -7.50 33.68}"
 
-export BASE_DIR OUT_DIR RAW_DIR EXTRACT_DIR REGION_DIR TILES_DIR BBOX_CASABLANCA REGION
+container_data_path() {
+  local relative_path="${1#"$OUT_DIR"/}"
+  if [ "$relative_path" = "$1" ]; then
+    echo "ERREUR: chemin hors du dossier data/out : $1" >&2
+    return 1
+  fi
+  printf '/data/%s\n' "$relative_path"
+}
+
+export BASE_DIR OUT_DIR RAW_DIR EXTRACT_DIR REGION_DIR TILES_DIR DATA_OUT_MOUNT BBOX_CASABLANCA REGION
 
 log() { echo "==> $*"; }
 

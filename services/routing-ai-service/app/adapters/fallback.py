@@ -27,6 +27,7 @@ class FallbackAdapter:
         origin: PointLatLon,
         destination: PointLatLon,
         truck: TruckProfile,
+        stops: list[PointLatLon] | None = None,
     ) -> list[RawRoute]:
         direct_km = haversine_km(origin.lat, origin.lon, destination.lat, destination.lon)
         speed_kmh = 40.0  # vitesse moyenne camion simulée

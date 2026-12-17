@@ -11,14 +11,19 @@ from ..schemas import PointLatLon, TruckProfile
 from .base import RawRoute
 
 
-def _decode_polyline(encoded: str) -> list[tuple[float, float]]:
-    """Décode une polyline encodée (précision 1e5) en (lat, lon)."""
+def _decode_polyline(encoded: str, precision: int = 5) -> list[tuple[float, float]]:
+    """Décode une polyline encodée en (lat, lon).
+
+    Le paramètre par défaut conserve la compatibilité avec les anciennes
+    fixtures Google/polyline5. Valhalla est appelé explicitement en polyline6
+    dans :meth:`ValhallaAdapter.route`.
+    """
     points: list[tuple[float, float]] = []
     index = 0
     lat = 0
     lng = 0
     while index < len(encoded):
-        for coord in (lat, lng):
+        for is_latitude in (True, False):
             shift = 0
             result = 0
             while True:
@@ -29,11 +34,12 @@ def _decode_polyline(encoded: str) -> list[tuple[float, float]]:
                 if byte < 0x20:
                     break
             d = ~(result >> 1) if (result & 1) else (result >> 1)
-            if coord is lat:
+            if is_latitude:
                 lat += d
             else:
                 lng += d
-        points.append((lat / 1e5, lng / 1e5))
+        factor = 10**precision
+        points.append((lat / factor, lng / factor))
     return points
 
 
@@ -47,13 +53,15 @@ class ValhallaAdapter:
         origin: PointLatLon,
         destination: PointLatLon,
         truck: TruckProfile,
+        stops: list[PointLatLon] | None = None,
     ) -> list[RawRoute]:
         payload = {
             "locations": [
-                {"lat": origin.lat, "lon": origin.lon},
-                {"lat": destination.lat, "lon": destination.lon},
+                {"lat": point.lat, "lon": point.lon}
+                for point in [origin, *(stops or []), destination]
             ],
             "costing": "truck",
+            "shape_format": "polyline6",
             "costing_options": {
                 "truck": {
                     "height": truck.height_m,
@@ -80,8 +88,13 @@ class ValhallaAdapter:
 
         routes: list[RawRoute] = []
         for i, trip in enumerate(trips):
-            leg = trip["legs"][0]
-            shape = leg.get("shape")
+            legs = trip.get("legs", [])
+            shapes = [leg.get("shape") for leg in legs if leg.get("shape")]
+            shape = shapes[0] if len(shapes) == 1 else None
+            decoded_points: list[tuple[float, float]] = []
+            for leg_index, leg_shape in enumerate(shapes):
+                leg_points = _decode_polyline(leg_shape, precision=6)
+                decoded_points.extend(leg_points if leg_index == 0 else leg_points[1:])
             summary = trip.get("summary", {})
             routes.append(
                 RawRoute(
@@ -90,7 +103,11 @@ class ValhallaAdapter:
                     distance_km=float(summary.get("length", 0.0)),
                     duration_min=float(summary.get("time", 0.0)) / 60.0,
                     polyline=shape,
-                    points=_decode_polyline(shape) if shape else [],
+                    geometry_geojson={
+                        "type": "LineString",
+                        "coordinates": [[lon, lat] for lat, lon in decoded_points],
+                    } if decoded_points else None,
+                    points=decoded_points,
                     source="valhalla:8002",
                     simulated=False,
                 )

@@ -9,35 +9,36 @@ source "$SCRIPT_DIR/common.sh"
 
 PBFXML="$(region_pbf)"
 require_region_pbf
+PBF_CONTAINER="$(container_data_path "$PBFXML")"
 
 mkdir -p "$EXTRACT_DIR"
-IMAGE="${OSMIUM_IMAGE:-osmcode/osmium-tool:latest}"
+IMAGE="${OSMIUM_IMAGE:-iboates/osmium:1.19.0}"
 
 # --- Ecoles / zones sensibles (n/w/r avec amenity scolaire) ---
 log "Extraction ecoles/zones sensibles ..."
-docker run --rm \
-  -v "$(cd "$BASE_DIR/data/out" && pwd)":/data \
+MSYS_NO_PATHCONV=1 docker run --rm \
+  --mount "type=bind,source=$DATA_OUT_MOUNT,target=/data" \
   "$IMAGE" \
-  osmium tags-filter "$PBFXML" \
+  tags-filter "$PBF_CONTAINER" \
     nwr/amenity=school nwr/amenity=kindergarten nwr/amenity=college nwr/amenity=university \
     -o "$EXTRACT_DIR/schools.osm.pbf"
-docker run --rm \
-  -v "$(cd "$BASE_DIR/data/out" && pwd)":/data \
+MSYS_NO_PATHCONV=1 docker run --rm \
+  --mount "type=bind,source=$DATA_OUT_MOUNT,target=/data" \
   "$IMAGE" \
-  osmium export "$EXTRACT_DIR/schools.osm.pbf" -o "$EXTRACT_DIR/schools.geojsonseq"
+  export /data/extract/schools.osm.pbf -o /data/extract/schools.geojsonseq
 
 # --- Restrictions routieres camion (maxheight, maxweight, maxwidth, hgv=no) ---
 log "Extraction restrictions camion ..."
-docker run --rm \
-  -v "$(cd "$BASE_DIR/data/out" && pwd)":/data \
+MSYS_NO_PATHCONV=1 docker run --rm \
+  --mount "type=bind,source=$DATA_OUT_MOUNT,target=/data" \
   "$IMAGE" \
-  osmium tags-filter "$PBFXML" \
+  tags-filter "$PBF_CONTAINER" \
     w/maxheight w/maxweight w/maxwidth w/hgv=no \
     -o "$EXTRACT_DIR/restrictions.osm.pbf"
-docker run --rm \
-  -v "$(cd "$BASE_DIR/data/out" && pwd)":/data \
+MSYS_NO_PATHCONV=1 docker run --rm \
+  --mount "type=bind,source=$DATA_OUT_MOUNT,target=/data" \
   "$IMAGE" \
-  osmium export "$EXTRACT_DIR/restrictions.osm.pbf" -o "$EXTRACT_DIR/restrictions.geojsonseq"
+  export /data/extract/restrictions.osm.pbf -o /data/extract/restrictions.geojsonseq
 
 log "OK: $EXTRACT_DIR/schools.geojsonseq et $EXTRACT_DIR/restrictions.geojsonseq"
 ls -lh "$EXTRACT_DIR"/*.geojsonseq

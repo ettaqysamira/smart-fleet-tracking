@@ -17,8 +17,13 @@ erDiagram
     CONDUCTEUR ||--o{ AFFECTATION : "conduit"
     VEHICULE ||--o{ AFFECTATION : "est affecté"
     DISPOSITIF_GPS ||--o{ POSITION : "émet"
-    POSITION }o--|| TRAJET : "compose"
+    DISPOSITIF_GPS ||--o{ TRAJET : "enregistre"
+    TRAJET ||--o{ POSITION : "regroupe"
     TRAJET ||--o{ ARRET : "contient"
+    TRAJET }o--o| POINT : "depart (#PtDep)"
+    TRAJET }o--o| POINT : "arrivee (#PtArr)"
+    TRAJET ||--o{ PASSAGE : "passe par"
+    POINT ||--o{ PASSAGE : "est traverse"
 
     ZONE ||--o{ EVENEMENT_ZONE : "déclenche"
     EVENEMENT_ZONE ||--o{ ALERTE : "génère"
@@ -63,8 +68,10 @@ Contrainte : `(company_id, email)` unique. `companyId` et `role` embarqués dans
 
 | Entité | Rôle |
 |---|---|
-| `Position` | Point GPS horodaté (lat, lon, vitesse, cap) |
-| `Trajet` | Suite de positions d'un véhicule sur une période |
+| `Position` | Point GPS horodaté (`Time`, `Long`, `Lat`, vitesse, cap), rattaché à `trip_id` |
+| `Point` | Point géographique nommé et réutilisable (`id`, nom, `long`, `lat`, rayon) |
+| `Trajet` | Suite de positions d'un véhicule (`idTraj`, `duree`, `distance`, `#PtDep`, `#PtArr`) |
+| `Passage` | Classe d'association entre `Trajet` et `Point` avec `heure_passage` |
 | `Arrêt` | Arrêt détecté dans un trajet |
 | `Zone` | Geofence (polygone, seuil de vigilance) |
 | `ÉvénementZone` | Entrée/sortie/immobilisation dans une zone |
@@ -102,3 +109,20 @@ Référentiel géographique partagé (lecture seule) : schéma `gis` (`schools`,
 - Restrictions : `source` (`osm` / `manuel`) + `extracted_at` / `verified_at` (fraîcheur) ; inconnu ≠ sûr.
 - Écoles : facteur de vigilance, jamais interdiction.
 - Isolation : toute requête filtre sur `company_id` issu du JWT.
+
+## 4. Flux GPS → trajet → points
+
+Une position GPS est un échantillon continu : `recorded_at`, `lat`, `lon`, vitesse et cap.
+Le service regroupe les positions valides d'un même dispositif et d'une même entreprise
+en trajets selon l'écart temporel configuré (`TRACKING_TRIP_GAP_MINUTES`).
+
+- La position porte la FK nullable `trip_id` vers `tracking.trips`.
+- Un trajet ouvert est prolongé par les positions suivantes ; il est fermé lorsqu'un gap
+  dépasse le seuil de segmentation.
+- Un `Point` est un lieu métier nommé (dépôt, client, port, agence), pas chaque coordonnée GPS.
+- Lorsqu'une position entre dans le rayon d'un point, un `Passage(trip_id, point_id, passed_at)`
+  est créé, avec déduplication sur une fenêtre de cinq minutes.
+- Le premier point traversé devient `departure_point_id` et le dernier devient
+  `arrival_point_id`.
+- Les positions historiques peuvent conserver `trip_id = NULL` après migration ; les nouvelles
+  positions valides sont rattachées au trajet lorsqu'il est déterminé.

@@ -6,7 +6,7 @@ import java.time.Instant;
 /** Trajet : suite de positions d'un véhicule sur une période contiguë. */
 @Entity
 @Table(name = "trips", schema = "tracking",
-        indexes = {@Index(columnList = "device_id, start_at")})
+        indexes = {@Index(columnList = "company_id, device_id, start_at")})
 public class Trip {
 
     @Id
@@ -33,6 +33,12 @@ public class Trip {
 
     @Column(name = "avg_speed_kmh", nullable = false)
     private Double avgSpeedKmh = 0.0;
+
+    @Column(name = "departure_point_id")
+    private Long departurePointId;
+
+    @Column(name = "arrival_point_id")
+    private Long arrivalPointId;
 
     protected Trip() {
     }
@@ -76,6 +82,14 @@ public class Trip {
         return avgSpeedKmh;
     }
 
+    public Long getDeparturePointId() {
+        return departurePointId;
+    }
+
+    public Long getArrivalPointId() {
+        return arrivalPointId;
+    }
+
     public void setEndAt(Instant endAt) {
         this.endAt = endAt;
     }
@@ -90,5 +104,13 @@ public class Trip {
 
     public void setAvgSpeedKmh(Double avgSpeedKmh) {
         this.avgSpeedKmh = avgSpeedKmh;
+    }
+
+    public void setDeparturePointId(Long departurePointId) {
+        this.departurePointId = departurePointId;
+    }
+
+    public void setArrivalPointId(Long arrivalPointId) {
+        this.arrivalPointId = arrivalPointId;
     }
 }

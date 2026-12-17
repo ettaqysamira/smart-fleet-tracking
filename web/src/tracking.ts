@@ -4,13 +4,42 @@ export type TrackingConnection = 'connecting' | 'live' | 'offline'
 
 export type LivePosition = {
   deviceId: string
+  tripId?: number | null
   lat: number
   lon: number
   speedKmh: number
   heading?: number
   recordedAt: string
+  receivedAt: string
   simulated: boolean
   source: string
+}
+
+export type TelemetryState = 'live' | 'simulated' | 'stale' | 'offline'
+export const POSITION_FRESHNESS_MS = 15_000
+
+export function telemetryState(recordedAt: string | null | undefined, simulated: boolean, now = Date.now()): TelemetryState {
+  const timestamp = recordedAt ? Date.parse(recordedAt) : Number.NaN
+  const age = now - timestamp
+  if (!Number.isFinite(timestamp) || age < -60_000) return 'offline'
+  if (age > POSITION_FRESHNESS_MS) return 'stale'
+  return simulated ? 'simulated' : 'live'
+}
+
+export function telemetryLabel(state: TelemetryState) {
+  return state === 'live' ? 'Temps réel' : state === 'simulated' ? 'Simulé' : state === 'stale' ? 'Données anciennes' : 'Hors ligne'
+}
+
+export type LiveAlert = {
+  id: number | null
+  deviceId: string
+  type: string
+  severity: string
+  message: string
+  triggeredAt: string
+  acknowledged: boolean
+  positionId?: number | null
+  zoneId?: number | null
 }
 
 type TrackingEnv = ImportMetaEnv & {
@@ -21,6 +50,7 @@ type TrackingEnv = ImportMetaEnv & {
 }
 
 const env = import.meta.env as TrackingEnv
+const TRACKING_POLL_INTERVAL_MS = 2000
 
 function defaultTrackingHost() {
   if (typeof window === 'undefined') return 'localhost'
@@ -46,17 +76,24 @@ function sendStompFrame(socket: WebSocket, command: string, headers: Record<stri
   socket.send(`${command}\n${headerText}\n\n\0`)
 }
 
-export function useTrackingFeed(companyId: number) {
+export function useTrackingFeed(companyId: number, deviceIds: string[] = []) {
   const [positions, setPositions] = useState<Record<string, LivePosition>>({})
+  const [alerts, setAlerts] = useState<LiveAlert[]>([])
   const [connection, setConnection] = useState<TrackingConnection>('connecting')
   const [lastReceivedAt, setLastReceivedAt] = useState<string | null>(null)
   const bufferRef = useRef('')
 
   const config = useMemo(() => {
     const host = defaultTrackingHost()
+    const webSocketProtocol = window.location.protocol === 'https:' ? 'wss' : 'ws'
+    const webSocketPort = window.location.port ? `:${window.location.port}` : ''
     return {
-      apiUrl: env.VITE_TRACKING_API_URL ?? `http://${host}:8083`,
-      wsUrl: env.VITE_TRACKING_WS_URL ?? `ws://${host}:8083/ws`,
+      apiUrl: env.VITE_TRACKING_API_URL?.trim()
+        || (import.meta.env.DEV ? '/__tracking_api' : `http://${host}:8080`),
+      wsUrl: env.VITE_TRACKING_WS_URL?.trim()
+        || (import.meta.env.DEV
+          ? `${webSocketProtocol}://${host}${webSocketPort}/__tracking_ws`
+          : `${webSocketProtocol}://${host}:8080/ws`),
       companyId: env.VITE_TRACKING_COMPANY_ID ?? String(companyId),
       token: env.VITE_TRACKING_TOKEN,
     }
@@ -69,25 +106,36 @@ export function useTrackingFeed(companyId: number) {
     bufferRef.current = ''
 
     const mergePosition = (raw: Partial<LivePosition> & { deviceId?: string; lat?: number; lon?: number }) => {
-      if (!raw.deviceId || raw.lat === undefined || raw.lon === undefined) return
+      if (!raw.deviceId || raw.lat === undefined || raw.lon === undefined || !raw.recordedAt) return
+      const latitude = Number(raw.lat)
+      const longitude = Number(raw.lon)
+      const speedKmh = Number(raw.speedKmh)
+      if (!Number.isFinite(latitude) || !Number.isFinite(longitude) || !Number.isFinite(speedKmh)) return
+      const recordedAt = String(raw.recordedAt)
+      if (!Number.isFinite(Date.parse(recordedAt))) return
+      const receivedAt = new Date().toISOString()
       const position: LivePosition = {
         deviceId: raw.deviceId,
-        lat: Number(raw.lat),
-        lon: Number(raw.lon),
-        speedKmh: Number(raw.speedKmh ?? 0),
+        tripId: raw.tripId === undefined || raw.tripId === null ? raw.tripId : Number(raw.tripId),
+        lat: latitude,
+        lon: longitude,
+        speedKmh,
         heading: raw.heading === undefined ? undefined : Number(raw.heading),
-        recordedAt: raw.recordedAt ?? new Date().toISOString(),
+        recordedAt,
+        receivedAt,
         simulated: Boolean(raw.simulated),
         source: raw.source ?? 'gps',
       }
       setPositions((current) => ({ ...current, [position.deviceId]: position }))
-      setLastReceivedAt(position.recordedAt)
+      setLastReceivedAt(position.receivedAt)
     }
 
     const fetchLatest = async () => {
       // The repository simulator emits SIM-xxx device ids. Real trackers can
       // still appear dynamically through the WebSocket stream below.
-      const knownDevices = ['SIM-000', 'SIM-001', 'SIM-002', 'SIM-003', 'SIM-004']
+      const knownDevices = deviceIds.length > 0
+        ? deviceIds
+        : Array.from({ length: 12 }, (_, index) => `SIM-${String(index).padStart(3, '0')}`)
       const headers: HeadersInit = { 'X-Company-Id': config.companyId }
       if (config.token) headers.Authorization = `Bearer ${config.token}`
       const results = await Promise.all(knownDevices.map(async (deviceId) => {
@@ -99,7 +147,51 @@ export function useTrackingFeed(companyId: number) {
         }
       }))
       if (disposed) return
-      results.filter((position): position is LivePosition => position !== null).forEach(mergePosition)
+      const livePositions = results.filter((position): position is LivePosition => position !== null)
+      livePositions.forEach(mergePosition)
+      if (livePositions.length > 0) setConnection('live')
+    }
+
+    const mergeAlert = (raw: Partial<LiveAlert> & { deviceId?: string; message?: string }) => {
+      if (!raw.deviceId || !raw.message) return
+      const alert: LiveAlert = {
+        id: raw.id === undefined || raw.id === null ? null : Number(raw.id),
+        deviceId: raw.deviceId,
+        type: raw.type ?? 'TRACKING',
+        severity: raw.severity ?? 'WARNING',
+        message: raw.message,
+        triggeredAt: raw.triggeredAt ?? new Date().toISOString(),
+        acknowledged: Boolean(raw.acknowledged),
+        positionId: raw.positionId,
+        zoneId: raw.zoneId,
+      }
+      setAlerts((current) => {
+        const sameAlert = alert.id !== null ? (item: LiveAlert) => item.id === alert.id : (item: LiveAlert) => item.deviceId === alert.deviceId && item.message === alert.message
+        return [alert, ...current.filter((item) => !sameAlert(item))].slice(0, 40)
+      })
+    }
+
+    const fetchAlerts = async () => {
+      const headers: HeadersInit = { 'X-Company-Id': config.companyId }
+      if (config.token) headers.Authorization = `Bearer ${config.token}`
+      try {
+        const response = await fetch(`${config.apiUrl}/api/v1/tracking/alerts?acknowledged=false`, { headers })
+        if (!response.ok || disposed) return
+        const data = await response.json() as Array<Partial<LiveAlert> & { deviceId?: string; message?: string }>
+        setAlerts(data.filter((item) => item.deviceId && item.message).map((item) => ({
+          id: item.id === undefined || item.id === null ? null : Number(item.id),
+          deviceId: item.deviceId as string,
+          type: item.type ?? 'TRACKING',
+          severity: item.severity ?? 'WARNING',
+          message: item.message as string,
+          triggeredAt: item.triggeredAt ?? new Date().toISOString(),
+          acknowledged: Boolean(item.acknowledged),
+          positionId: item.positionId,
+          zoneId: item.zoneId,
+        })).slice(0, 40))
+      } catch {
+        // Le flux de positions reste utilisable même si l’API d’alertes est temporairement indisponible.
+      }
     }
 
     const connect = () => {
@@ -126,9 +218,14 @@ export function useTrackingFeed(companyId: number) {
             const parsed = parseStompFrame(frame)
             if (parsed.command === 'CONNECTED') {
               sendStompFrame(socket as WebSocket, 'SUBSCRIBE', { id: 'smart-fleet-positions', destination: `/topic/positions/${config.companyId}`, ack: 'auto' })
+              sendStompFrame(socket as WebSocket, 'SUBSCRIBE', { id: 'smart-fleet-alerts', destination: `/topic/alerts/${config.companyId}`, ack: 'auto' })
               setConnection('live')
             } else if (parsed.command === 'MESSAGE') {
-              try { mergePosition(JSON.parse(parsed.body) as LivePosition) } catch { /* Ignore malformed telemetry frames. */ }
+              try {
+                const payload = JSON.parse(parsed.body) as Partial<LivePosition> & Partial<LiveAlert>
+                if (parsed.headers.destination?.includes('/alerts/')) mergeAlert(payload)
+                else mergePosition(payload)
+              } catch { /* Ignore malformed telemetry frames. */ }
             }
           }
         }
@@ -144,17 +241,20 @@ export function useTrackingFeed(companyId: number) {
       }
     }
 
+    const pollTimer = window.setInterval(() => { void fetchLatest(); void fetchAlerts() }, TRACKING_POLL_INTERVAL_MS)
     void fetchLatest()
+    void fetchAlerts()
     connect()
 
     return () => {
       disposed = true
+      window.clearInterval(pollTimer)
       if (retryTimer) window.clearTimeout(retryTimer)
       socket?.close()
     }
-  }, [config])
+  }, [config, deviceIds])
 
-  return { positions, connection, lastReceivedAt }
+  return { positions, alerts, connection, lastReceivedAt }
 }
 
 export const OSM_CENTER = { lat: 33.5731, lon: -7.5898 }

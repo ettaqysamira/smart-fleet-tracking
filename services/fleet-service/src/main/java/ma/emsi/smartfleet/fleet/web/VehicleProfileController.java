@@ -27,7 +27,7 @@ public class VehicleProfileController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<VehicleProfileResponse> get(@PathVariable Long id) {
+    public ResponseEntity<VehicleProfileResponse> get(@PathVariable("id") Long id) {
         return ResponseEntity.ok(service.get(id));
     }
 
@@ -37,7 +37,7 @@ public class VehicleProfileController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<VehicleProfileResponse> update(@PathVariable Long id,
+    public ResponseEntity<VehicleProfileResponse> update(@PathVariable("id") Long id,
                                                          @RequestBody @Validated VehicleProfileRequest req) {
         return ResponseEntity.ok(service.update(id, req));
     }

@@ -6,7 +6,7 @@ import java.time.Instant;
 /** Arrêt détecté au sein d'un trajet (vitesse quasi nulle pendant un seuil dans un rayon). */
 @Entity
 @Table(name = "stops", schema = "tracking",
-        indexes = {@Index(columnList = "device_id, start_at")})
+        indexes = {@Index(columnList = "company_id, device_id, start_at")})
 public class Stop {
 
     @Id

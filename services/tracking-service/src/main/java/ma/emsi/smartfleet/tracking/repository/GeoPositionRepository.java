@@ -22,6 +22,7 @@ public class GeoPositionRepository {
             rs.getLong("id"),
             rs.getString("device_id"),
             rs.getLong("company_id"),
+            rs.getObject("trip_id", Long.class),
             rs.getDouble("lat"),
             rs.getDouble("lon"),
             rs.getDouble("speed_kmh"),
@@ -41,23 +42,24 @@ public class GeoPositionRepository {
     }
 
     /** Dernière position valide d'un dispositif (peu importe l'ordre d'arrivée des insertions). */
-    public PositionRow lastPosition(String deviceId) {
+    public PositionRow lastPosition(Long companyId, String deviceId) {
         try {
             return jdbc.queryForObject(
-                    "SELECT * FROM tracking.positions WHERE device_id = ? AND status = 'VALID' "
-                            + "ORDER BY recorded_at DESC LIMIT 1",
-                    POSITION_ROW_MAPPER, deviceId);
+                    "SELECT * FROM tracking.positions WHERE company_id = ? AND device_id = ? "
+                            + "AND status = 'VALID' ORDER BY recorded_at DESC LIMIT 1",
+                    POSITION_ROW_MAPPER, companyId, deviceId);
         } catch (EmptyResultDataAccessException e) {
             return null;
         }
     }
 
     /** Positions d'un device sur une fenêtre temporelle, ordonnées par temps d'enregistrement. */
-    public List<PositionRow> positionsInWindow(String deviceId, Instant from, Instant to) {
+    public List<PositionRow> positionsInWindow(Long companyId, String deviceId, Instant from, Instant to) {
         return jdbc.query(
-                "SELECT * FROM tracking.positions WHERE device_id = ? AND status = 'VALID' "
-                        + "AND recorded_at >= ? AND recorded_at < ? ORDER BY recorded_at ASC",
-                POSITION_ROW_MAPPER, deviceId, from, to);
+                "SELECT * FROM tracking.positions WHERE company_id = ? AND device_id = ? "
+                        + "AND status = 'VALID' AND recorded_at >= ? AND recorded_at < ? "
+                        + "ORDER BY recorded_at ASC",
+                POSITION_ROW_MAPPER, companyId, deviceId, from, to);
     }
 
     /** Zones d'une entreprise contenant le point (lon, lat) : cercle via ST_DistanceSphere, polygone via ST_Contains. */
@@ -70,7 +72,7 @@ public class GeoPositionRepository {
                         + " OR (z.type = 'POLYGON' AND z.polygon_wkt IS NOT NULL "
                         + "AND ST_Contains(ST_GeomFromText(z.polygon_wkt, 4326), "
                         + "ST_SetSRID(ST_MakePoint(?, ?), 4326))))",
-                Long.class, lon, lat, lon, lat, companyId);
+                Long.class, companyId, lon, lat, lon, lat);
     }
 
     /** Nombre de positions à purger (rétention). */
@@ -113,6 +115,23 @@ public class GeoPositionRepository {
                 lon, lat, id);
     }
 
+    /** Renseigne la colonne géométrique PostGIS d'un point géographique nommé. */
+    public void updatePointGeom(Long id, double lon, double lat) {
+        jdbc.update("UPDATE tracking.points SET geom = ST_SetSRID(ST_MakePoint(?, ?), 4326) WHERE id = ?",
+                lon, lat, id);
+    }
+
+    /** Points nommés d'une entreprise contenant la position (lon, lat), du plus proche au plus éloigné. */
+    public List<Long> pointsContaining(Long companyId, double lat, double lon) {
+        return jdbc.queryForList(
+                "SELECT p.id FROM tracking.points p WHERE p.company_id = ? "
+                        + "AND ST_DistanceSphere(ST_SetSRID(ST_MakePoint(?, ?), 4326), "
+                        + "ST_SetSRID(ST_MakePoint(p.lon, p.lat), 4326)) <= p.radius_m "
+                        + "ORDER BY ST_DistanceSphere(ST_SetSRID(ST_MakePoint(?, ?), 4326), "
+                        + "ST_SetSRID(ST_MakePoint(p.lon, p.lat), 4326)) ASC",
+                Long.class, companyId, lon, lat, lon, lat);
+    }
+
     /**
      * Dispositifs en perte de signal : dernière position valide plus ancienne que le seuil.
      * Renvoie device_id, company_id, dernière position horodatée.
@@ -122,8 +141,8 @@ public class GeoPositionRepository {
                 "SELECT p.device_id, p.company_id, MAX(p.recorded_at) AS last_at "
                         + "FROM tracking.positions p "
                         + "WHERE p.status = 'VALID' "
-                        + "AND p.recorded_at < now() - (? * interval '1 minute') "
-                        + "GROUP BY p.device_id, p.company_id",
+                        + "GROUP BY p.device_id, p.company_id "
+                        + "HAVING MAX(p.recorded_at) < now() - (? * interval '1 minute')",
                 (rs, rowNum) -> new StaleDeviceRow(
                         rs.getString("device_id"),
                         rs.getLong("company_id"),
@@ -134,7 +153,7 @@ public class GeoPositionRepository {
     public record StaleDeviceRow(String deviceId, Long companyId, Instant lastAt) {
     }
 
-    public record PositionRow(Long id, String deviceId, Long companyId, Double lat, Double lon,
+    public record PositionRow(Long id, String deviceId, Long companyId, Long tripId, Double lat, Double lon,
                               Double speedKmh, Double heading, Instant recordedAt,
                               String source, boolean simulated, String status,
                               String quarantineReason, Instant createdAt) {

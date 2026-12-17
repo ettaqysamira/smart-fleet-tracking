@@ -12,10 +12,11 @@ import java.util.Optional;
 @Repository
 public interface TripRepository extends JpaRepository<Trip, Long> {
 
-    List<Trip> findByDeviceIdOrderByStartAtDesc(String deviceId);
+    List<Trip> findByCompanyIdAndDeviceIdOrderByStartAtDesc(Long companyId, String deviceId);
 
     List<Trip> findByCompanyIdAndStartAtBetweenOrderByStartAtDesc(Long companyId,
                                                                   Instant from, Instant to);
 
-    Optional<Trip> findFirstByDeviceIdAndEndAtIsNullOrderByStartAtDesc(String deviceId);
+    Optional<Trip> findFirstByCompanyIdAndDeviceIdAndEndAtIsNullOrderByStartAtDesc(
+            Long companyId, String deviceId);
 }

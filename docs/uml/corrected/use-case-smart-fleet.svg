@@ -1,0 +1,137 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="1650" viewBox="0 0 2400 1650">
+  <defs>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#eef2f7" stroke-width="2"/>
+    </pattern>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b"/>
+    </marker>
+    <style>
+      .title { font: 700 34px Arial, sans-serif; fill: #0f172a; }
+      .system-title { font: 700 24px Arial, sans-serif; fill: #0f172a; }
+      .package-title { font: 700 23px Arial, sans-serif; fill: #166534; }
+      .package-title-blue { font: 700 23px Arial, sans-serif; fill: #1d4ed8; }
+      .package-title-gold { font: 700 23px Arial, sans-serif; fill: #a16207; }
+      .package-title-red { font: 700 23px Arial, sans-serif; fill: #b91c1c; }
+      .actor-label { font: 700 21px Arial, sans-serif; fill: #0f172a; }
+      .actor-code { font: 16px Arial, sans-serif; fill: #64748b; }
+      .usecase-text { font: 700 19px Arial, sans-serif; fill: #0f172a; }
+      .note-text { font: 17px Arial, sans-serif; fill: #475569; }
+      .include-text { font: italic 16px Arial, sans-serif; fill: #475569; }
+      .assoc { stroke: #334155; stroke-width: 3; fill: none; }
+      .include { stroke: #64748b; stroke-width: 2.5; stroke-dasharray: 9 7; fill: none; marker-end: url(#arrow); }
+    </style>
+  </defs>
+
+  <rect width="2400" height="1650" fill="#ffffff"/>
+  <rect width="2400" height="1650" fill="url(#grid)"/>
+  <text x="70" y="65" class="title">Diagramme de cas d'utilisation — Smart Fleet</text>
+
+  <!-- System boundary -->
+  <rect x="285" y="120" width="2070" height="1440" rx="5" fill="#ffffff" stroke="#1e293b" stroke-width="4"/>
+  <rect x="285" y="120" width="2070" height="86" fill="#f8fafc" stroke="#1e293b" stroke-width="4"/>
+  <text x="1320" y="175" text-anchor="middle" class="system-title">Système Smart Fleet — gestion et suivi d'une flotte</text>
+
+  <!-- Actors -->
+  <g transform="translate(88 300)">
+    <circle cx="40" cy="0" r="25" fill="#fff" stroke="#0f172a" stroke-width="4"/>
+    <path d="M40 25 L40 95 M5 52 L75 52 M40 95 L8 145 M40 95 L72 145" stroke="#0f172a" stroke-width="4" fill="none"/>
+    <text x="40" y="186" text-anchor="middle" class="actor-label">Administrateur</text>
+    <text x="40" y="211" text-anchor="middle" class="actor-code">(acteur humain)</text>
+  </g>
+  <g transform="translate(70 790)">
+    <circle cx="58" cy="0" r="25" fill="#fff" stroke="#0f172a" stroke-width="4"/>
+    <path d="M58 25 L58 95 M23 52 L93 52 M58 95 L26 145 M58 95 L90 145" stroke="#0f172a" stroke-width="4" fill="none"/>
+    <text x="58" y="186" text-anchor="middle" class="actor-label">Gestionnaire</text>
+    <text x="58" y="211" text-anchor="middle" class="actor-code">(flotte)</text>
+  </g>
+  <g transform="translate(95 1275)">
+    <circle cx="34" cy="0" r="25" fill="#fff" stroke="#0f172a" stroke-width="4"/>
+    <path d="M34 25 L34 95 M0 52 L68 52 M34 95 L3 145 M34 95 L65 145" stroke="#0f172a" stroke-width="4" fill="none"/>
+    <text x="34" y="186" text-anchor="middle" class="actor-label">Conducteur</text>
+    <text x="34" y="211" text-anchor="middle" class="actor-code">(utilisateur)</text>
+  </g>
+
+  <!-- Packages -->
+  <rect x="340" y="245" width="820" height="320" rx="4" fill="#eff6ff" fill-opacity=".65" stroke="#3b82f6" stroke-width="3" stroke-dasharray="12 8"/>
+  <text x="365" y="282" class="package-title-blue">1. Authentification et sécurité</text>
+
+  <rect x="340" y="625" width="820" height="720" rx="4" fill="#f0fdf4" fill-opacity=".65" stroke="#65a30d" stroke-width="3" stroke-dasharray="12 8"/>
+  <text x="365" y="662" class="package-title">2. Flotte et missions</text>
+
+  <rect x="1250" y="245" width="930" height="500" rx="4" fill="#f0fdf4" fill-opacity=".65" stroke="#65a30d" stroke-width="3" stroke-dasharray="12 8"/>
+  <text x="1275" y="282" class="package-title">3. Suivi et trajectoires</text>
+
+  <rect x="1250" y="805" width="930" height="540" rx="4" fill="#fff7ed" fill-opacity=".65" stroke="#dc2626" stroke-width="3" stroke-dasharray="12 8"/>
+  <text x="1275" y="842" class="package-title-red">4. Alertes, consommation et rapports</text>
+
+  <!-- Use cases: security -->
+  <ellipse cx="750" cy="350" rx="205" ry="50" fill="#dbeafe" stroke="#2563eb" stroke-width="3"/>
+  <text x="750" y="344" text-anchor="middle" class="usecase-text"><tspan x="750">S'authentifier</tspan><tspan x="750" dy="25">(JWT + rôle)</tspan></text>
+  <ellipse cx="520" cy="475" rx="145" ry="45" fill="#dbeafe" stroke="#2563eb" stroke-width="3"/>
+  <text x="520" y="482" text-anchor="middle" class="usecase-text">Se déconnecter</text>
+  <ellipse cx="790" cy="475" rx="165" ry="45" fill="#dbeafe" stroke="#2563eb" stroke-width="3"/>
+  <text x="790" y="468" text-anchor="middle" class="usecase-text"><tspan x="790">Gérer utilisateurs</tspan><tspan x="790" dy="24">et rôles</tspan></text>
+  <ellipse cx="1035" cy="475" rx="105" ry="45" fill="#dbeafe" stroke="#2563eb" stroke-width="3"/>
+  <text x="1035" y="468" text-anchor="middle" class="usecase-text"><tspan x="1035">Configurer</tspan><tspan x="1035" dy="24">seuils</tspan></text>
+
+  <!-- Use cases: fleet -->
+  <ellipse cx="555" cy="760" rx="180" ry="48" fill="#dcfce7" stroke="#65a30d" stroke-width="3"/>
+  <text x="555" y="753" text-anchor="middle" class="usecase-text"><tspan x="555">Gérer véhicules</tspan><tspan x="555" dy="24">et profils</tspan></text>
+  <ellipse cx="940" cy="760" rx="170" ry="48" fill="#dcfce7" stroke="#65a30d" stroke-width="3"/>
+  <text x="940" y="753" text-anchor="middle" class="usecase-text"><tspan x="940">Gérer conducteurs</tspan><tspan x="940" dy="24">et permis</tspan></text>
+  <ellipse cx="555" cy="910" rx="190" ry="48" fill="#dcfce7" stroke="#65a30d" stroke-width="3"/>
+  <text x="555" y="903" text-anchor="middle" class="usecase-text"><tspan x="555">Affecter conducteur</tspan><tspan x="555" dy="24">à un véhicule</tspan></text>
+  <ellipse cx="940" cy="910" rx="185" ry="48" fill="#dcfce7" stroke="#65a30d" stroke-width="3"/>
+  <text x="940" y="903" text-anchor="middle" class="usecase-text"><tspan x="940">Associer dispositif GPS</tspan><tspan x="940" dy="24">à un véhicule</tspan></text>
+  <ellipse cx="555" cy="1060" rx="185" ry="48" fill="#fef3c7" stroke="#d4a72c" stroke-width="3"/>
+  <text x="555" y="1053" text-anchor="middle" class="usecase-text"><tspan x="555">Créer et affecter</tspan><tspan x="555" dy="24">une mission</tspan></text>
+  <ellipse cx="940" cy="1060" rx="185" ry="48" fill="#fef3c7" stroke="#d4a72c" stroke-width="3"/>
+  <text x="940" y="1053" text-anchor="middle" class="usecase-text"><tspan x="940">Consulter / mettre à jour</tspan><tspan x="940" dy="24">le statut mission</tspan></text>
+
+  <!-- Use cases: tracking -->
+  <ellipse cx="1715" cy="390" rx="305" ry="55" fill="#dcfce7" stroke="#65a30d" stroke-width="3"/>
+  <text x="1715" y="383" text-anchor="middle" class="usecase-text"><tspan x="1715">Visualiser la flotte en temps réel</tspan><tspan x="1715" dy="25">(positions + état + ETA)</tspan></text>
+  <ellipse cx="1715" cy="580" rx="305" ry="55" fill="#dcfce7" stroke="#65a30d" stroke-width="3"/>
+  <text x="1715" y="573" text-anchor="middle" class="usecase-text"><tspan x="1715">Consulter et rejouer</tspan><tspan x="1715" dy="25">une trajectoire</tspan></text>
+
+  <!-- Use cases: alerts -->
+  <ellipse cx="1715" cy="945" rx="305" ry="55" fill="#fee2e2" stroke="#dc2626" stroke-width="3"/>
+  <text x="1715" y="938" text-anchor="middle" class="usecase-text"><tspan x="1715">Consulter et traiter</tspan><tspan x="1715" dy="25">les alertes</tspan></text>
+  <ellipse cx="1715" cy="1085" rx="305" ry="55" fill="#f3e8ff" stroke="#9333ea" stroke-width="3"/>
+  <text x="1715" y="1078" text-anchor="middle" class="usecase-text"><tspan x="1715">Consulter les statistiques</tspan><tspan x="1715" dy="25">de consommation</tspan></text>
+  <ellipse cx="1715" cy="1225" rx="305" ry="55" fill="#f1f5f9" stroke="#475569" stroke-width="3"/>
+  <text x="1715" y="1218" text-anchor="middle" class="usecase-text"><tspan x="1715">Exporter un rapport</tspan><tspan x="1715" dy="25">(PDF / CSV)</tspan></text>
+
+  <!-- Human actor associations -->
+  <path d="M160 350 L545 350" class="assoc"/>
+  <path d="M160 365 L610 475" class="assoc"/>
+  <path d="M160 380 L875 475" class="assoc"/>
+  <path d="M160 395 L930 760" class="assoc"/>
+  <path d="M160 410 L965 1060" class="assoc"/>
+
+  <path d="M160 850 L375 760" class="assoc"/>
+  <path d="M160 865 L770 760" class="assoc"/>
+  <path d="M160 880 L365 910" class="assoc"/>
+  <path d="M160 895 L755 910" class="assoc"/>
+  <path d="M160 910 L370 1060" class="assoc"/>
+  <path d="M160 925 L1410 390" class="assoc"/>
+  <path d="M160 940 L1410 945" class="assoc"/>
+  <path d="M160 955 L1410 1225" class="assoc"/>
+
+  <path d="M160 1330 L750 350" class="assoc"/>
+  <path d="M160 1350 L755 1060" class="assoc"/>
+
+  <!-- Explicit include examples + legend -->
+  <path d="M555 760 C470 650 530 520 630 395" class="include"/>
+  <path d="M940 760 C900 630 850 540 800 400" class="include"/>
+  <path d="M1715 390 C1370 300 1120 300 955 350" class="include"/>
+  <path d="M1715 945 C1390 780 1120 540 950 385" class="include"/>
+  <text x="1130" y="330" class="include-text">&lt;&lt;include&gt;&gt; S'authentifier</text>
+
+  <!-- Notes -->
+  <rect x="1260" y="1390" width="920" height="120" rx="8" fill="#fff7ed" stroke="#f59e0b" stroke-width="2"/>
+  <text x="1290" y="1425" class="note-text"><tspan x="1290">GPS / Traccar n'est pas un acteur humain.</tspan><tspan x="1290" dy="26">Il est une source technique du système ; son flux est détaillé dans le diagramme</tspan><tspan x="1290" dy="26">de séquence du tracking temps réel.</tspan></text>
+  <rect x="350" y="1385" width="780" height="125" rx="8" fill="#f0f9ff" stroke="#38bdf8" stroke-width="2"/>
+  <text x="380" y="1420" class="note-text"><tspan x="380">Règle d'accès : tous les utilisateurs sont authentifiés.</tspan><tspan x="380" dy="27">Les cas métier protégés incluent le cas « S'authentifier ».</tspan><tspan x="380" dy="27">« Se déconnecter » suppose une session déjà ouverte.</tspan></text>
+</svg>
